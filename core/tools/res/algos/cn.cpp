@@ -166,11 +166,11 @@ ResoResults calc_cn(const CNParams& cn)
 	angle mono_mosaic_v = cn.mono_mosaic_v;
 	angle ana_mosaic_v = cn.ana_mosaic_v;
 	angle sample_mosaic_v = cn.sample_mosaic_v;
-	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.))
 		mono_mosaic_v = cn.mono_mosaic;
-	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.))
 		ana_mosaic_v = cn.ana_mosaic;
-	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.))
 		sample_mosaic_v = cn.sample_mosaic;
 
 

@@ -54,6 +54,7 @@ using length = tl::t_length_si<t_real>;
 using inv_length = tl::t_length_inverse_si<t_real>;
 
 static const auto angs = tl::get_one_angstrom<t_real>();
+static const auto cm = tl::get_one_centimeter<t_real>();
 static const auto rads = tl::get_one_radian<t_real>();
 static const auto meV = tl::get_one_meV<t_real>();
 static const t_real pi = tl::get_pi<t_real>();
@@ -132,7 +133,7 @@ get_mono_vals(const length& src_w, const length& src_h,
 	// some typos in paper leading to the (false) result of a better Qz resolution when focusing
 	// => trying to match terms in Av with corresponding terms in A
 	// corresponding pre-mono terms commented out in Av, as they are not considered there
-	t_mat Av(2,2);
+	t_mat Av(2, 2);
 	{
 		const auto Av_t0 = t_real(0.5) / (mono_mosaic_v*s_th_m);
 		const auto Av_t1 = inv_mono_curvv*dist_mono_sample / mono_mosaic_v;
@@ -333,11 +334,11 @@ ResoResults calc_eck(const EckParams& eck)
 	angle mono_mosaic_v = eck.mono_mosaic_v;
 	angle ana_mosaic_v = eck.ana_mosaic_v;
 	angle sample_mosaic_v = eck.sample_mosaic_v;
-	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.))
 		mono_mosaic_v = eck.mono_mosaic;
-	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.))
 		ana_mosaic_v = eck.ana_mosaic;
-	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.))
 		sample_mosaic_v = eck.sample_mosaic;
 
 
@@ -499,8 +500,11 @@ ResoResults calc_eck(const EckParams& eck)
 	Z /= ki_factor * kf_factor;
 
 	// mono & ana mosaics
-	Z /= twopi*fwhm2sig*(eck.mono_mosaic/rads * mono_mosaic_v/rads);
-	Z /= twopi*fwhm2sig*(eck.ana_mosaic/rads  * ana_mosaic_v/rads);
+	Z /= twopi*fwhm2sig*fwhm2sig * eck.mono_mosaic/rads * mono_mosaic_v/rads;
+	Z /= twopi*fwhm2sig*fwhm2sig * eck.ana_mosaic/rads  * ana_mosaic_v/rads;
+
+	// convert to pop prefactors for comparison
+	Z /= 288.*4. * std::sqrt(3.) * pi * pi;
 	//--------------------------------------------------------------------------
 
 
@@ -553,8 +557,77 @@ ResoResults calc_eck(const EckParams& eck)
 	else
 	{
 		res.dR0 = Z;
+
 		if(use_monitor)
-			res.dR0 /= dReflM;
+		{
+			length dist_mono_monitor = eck.dist_mono_monitor;
+			if(tl::float_equal<t_real>(dist_mono_monitor / cm, 0.))
+				dist_mono_monitor = eck.dist_mono_sample;
+
+			auto tupMon = get_mono_vals(
+				dMultSrc * eck.src_w, dMultSrc * eck.src_h,
+				dMultMono * eck.mono_w, dMultMono * eck.mono_h,
+				eck.dist_vsrc_mono, eck.dist_hsrc_mono,
+				dist_mono_monitor,
+				eck.ki, thetam,
+				fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
+				fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
+				fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
+				inv_mono_curvh, inv_mono_curvv,
+				angs, 0.*angs,
+				dmono_refl);
+
+			auto tupMonV = get_mono_vals(
+				dMultSrc * eck.src_w, dMultSrc * eck.src_h,
+				dMultMono * eck.mono_w, dMultMono * eck.mono_h,
+				eck.dist_vsrc_mono, eck.dist_hsrc_mono,
+				dist_mono_monitor,
+				eck.ki, thetam,
+				fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
+				fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
+				fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
+				inv_mono_curvh, inv_mono_curvv,
+				0.*angs, angs,
+				dmono_refl);
+
+			length monitor_w = eck.monitor_w;
+			length monitor_h = eck.monitor_h;
+			length monitor_thick = eck.monitor_thick;
+			if(tl::float_equal<t_real>(monitor_w / cm, 0.))
+				monitor_w = eck.mono_w;
+			if(tl::float_equal<t_real>(monitor_h / cm, 0.))
+				monitor_h = eck.mono_h;
+			if(tl::float_equal<t_real>(monitor_thick / cm, 0.))
+				monitor_thick = eck.mono_thick;
+
+			t_mat mon_B = tl::column_matrix<t_mat>({ tl::zero_v<t_vec>(3), std::get<1>(tupMon), std::get<1>(tupMonV) });
+			t_mat mon_C = tl::diag_matrix<t_mat>({ 0., std::get<2>(tupMon), std::get<3>(tupMonV) });
+
+			t_real mon_shape = eck.bMonitorRect ? 0.5/var_uniform/var_uniform : 0.5/var_circular/var_circular;
+			t_mat mon_dims = tl::diag_matrix<t_mat>({
+				0.5/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
+				mon_shape / (monitor_w*monitor_w /angs/angs),
+				mon_shape / (monitor_h*monitor_h /angs/angs) });
+
+			t_mat mon_int = ublas::zero_matrix<t_real>(6, 6);
+			tl::submatrix_copy<t_mat>(mon_int, std::get<0>(tupMon), 0, 0);
+			tl::submatrix_copy<t_mat>(mon_int, 0.5 * ublas::trans(mon_B), 3, 0);
+			tl::submatrix_copy<t_mat>(mon_int, 0.5 * mon_B, 0, 3);
+			tl::submatrix_copy<t_mat>(mon_int, mon_C + mon_dims, 3, 3);
+
+			// removes all monochromator intensity factors
+			res.dR0 *= ki_factor;
+			res.dR0 *= twopi*fwhm2sig*fwhm2sig * eck.mono_mosaic/rads * mono_mosaic_v/rads;
+			res.dR0 *= std::sqrt(std::abs(tl::determinant(mon_int)));
+			res.dR0 /= std::get<4>(tupMon) * pi*pi*pi;
+			res.dR0 /= std::sqrt(6.*6.*6. / pi/pi/pi);
+
+			// convert to pop prefactors for comparison
+			res.dR0 *= 288. * pi / std::pow(angs / cm, 3.);
+
+			//res.dR0 /= dReflM;
+		}
+
 
 		if(!(eck.flags & NORM_TO_RESVOL))
 		{

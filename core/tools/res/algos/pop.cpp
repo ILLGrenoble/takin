@@ -181,11 +181,11 @@ ResoResults calc_pop(const PopParams& pop)
 	angle mono_mosaic_v = pop.mono_mosaic_v;
 	angle sample_mosaic_v = pop.sample_mosaic_v;
 	angle ana_mosaic_v = pop.ana_mosaic_v;
-	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.))
 		mono_mosaic_v = pop.mono_mosaic;
-	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.))
 		sample_mosaic_v = pop.sample_mosaic;
-	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.), 0.)
+	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.))
 		ana_mosaic_v = pop.ana_mosaic;
 
 	// sample extents
@@ -716,12 +716,22 @@ ResoResults calc_pop(const PopParams& pop)
 			res.dR0 /= std::sqrt(std::abs(dDetS_mono*dDetF_mono / (dDetK_mono*dDetDSiDti_mono)));
 			res.dR0 /= dmono_refl;  // removes all monochromator intensity factors
 		}
+
+		if(pop.flags & CALC_MON)
+			res.dR0 /= std::pow(sig2fwhm, 2.);
+		else
+			res.dR0 /= std::pow(sig2fwhm, 4.);
 	}
 	else
 	{
 		// more general calculation from [zhe07], p. 10, equ. 8
 		res.dR0 *= std::sqrt(std::abs(dDetF / tl::determinant(H_G_div)));
-		//res.dR0 *= std::sqrt(std::abs(tl::determinant(H_div) / tl::determinant(K_geo)));
+		res.dR0 *= std::sqrt(std::abs(tl::determinant(H_div) / tl::determinant(K_geo)));
+		res.dR0 /= pop.mono_thick * pop.ana_thick / cm/cm / std::abs(s_th_m * s_th_a)
+			* pop.dist_hsrc_mono * pop.dist_vsrc_mono / cm/cm
+			* pop.dist_mono_sample * pop.dist_mono_sample /cm/cm
+			* pop.dist_sample_ana * pop.dist_sample_ana /cm/cm
+			* pop.dist_ana_det * pop.dist_ana_det / cm/cm;
 
 		if(pop.flags & CALC_MON)
 		{
@@ -745,15 +755,21 @@ ResoResults calc_pop(const PopParams& pop)
 
 			// mono part, [zhe07], p. 10, equ. 10
 			res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(HG_mono_div)));
-			//res.dR0 /= std::sqrt(std::abs(tl::determinant(Hi_mono_div) / tl::determinant(Ki_mono_geo)));
-			res.dR0 /= dmono_refl;  // removes all monochromator intensity factors
+			res.dR0 *= std::sqrt(std::abs(tl::determinant(Hi_mono_div) / tl::determinant(Ki_mono_geo)));
+
+			// removes all monochromator intensity factors
+			res.dR0 /= dmono_refl * std::abs(s_th_m)
+				/ pop.mono_thick * cm
+				/ pop.dist_hsrc_mono / pop.dist_vsrc_mono * cm*cm
+				/ dist_mono_monitor / dist_mono_monitor * cm*cm;
 		}
+
+		if(pop.flags & CALC_MON)
+			res.dR0 /= std::pow(sig2fwhm, 3.);
+		else
+			res.dR0 /= std::pow(sig2fwhm, 9.);
 	}
 
-/*	if(pop.flags & CALC_MON)
-		res.dR0 /= sig2fwhm*sig2fwhm;
-	else
-		res.dR0 /= sig2fwhm*sig2fwhm*sig2fwhm*sig2fwhm;*/
 	res.dR0 = std::abs(res.dR0);
 
 	if(pop.flags & NORM_TO_SAMPLE)
@@ -762,7 +778,7 @@ ResoResults calc_pop(const PopParams& pop)
 		volume V_sample = pop.bSampleCub
 			? pop.sample_w_perpq * pop.sample_w_q * pop.sample_h
 			: pi * 0.5*pop.sample_w_perpq * 0.5*pop.sample_w_q * pop.sample_h;
-		res.dR0 /= V_sample*V_sample / units::pow<6>(cm);
+		res.dR0 /= V_sample / units::pow<3>(cm /*angs*/);
 	}
 
 
