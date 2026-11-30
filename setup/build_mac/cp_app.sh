@@ -52,10 +52,11 @@ declare -a SRC_FRAMEWORKS=(
 	"${QT_DIR}/lib/QtSvg.framework"
 	"${QT_DIR}/lib/QtPrintSupport.framework"
 	"${QT_DIR}/lib/QtDBus.framework"
-	"/usr/local/qwt-6.3.0/lib/qwt.framework"
+	"/usr/local/lib/qwt.framework"
 	"/Library/Frameworks/Python.framework"
 )
 #	"/usr/local/opt/python/Frameworks/Python.framework"
+#	"/usr/local/qwt-6.3.0/lib/qwt.framework"
 
 # libs which need to have their symbolic link resolved
 declare -a SRC_LIBS=(

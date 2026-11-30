@@ -51,8 +51,9 @@ find ${PRG} -type f -name ".*" -exec rm -fv {} \;
 
 # clean non-needed files from frameworks
 find "${DST_FRAMEWORK_DIR}" -type d -name "Headers" -print0 | xargs -0 rm -rfv
-find "${DST_FRAMEWORK_DIR}" -type d -name "Current" -print0 | xargs -0 rm -rfv
 find "${DST_FRAMEWORK_DIR}" -name "*.pyc" -print0 | xargs -0 rm -rfv
+# TODO: delete "Current" directories and replace them with a link to the version number directory:
+#find "${DST_FRAMEWORK_DIR}" -type d -name "Current" -print0 | xargs -0 rm -rfv
 
 declare -a QT_FW_LIBS=("QtCore" "QtGui" "QtWidgets" "QtConcurrent" "QtOpenGL"
 	"QtOpenGLWidgets" "QtSvg" "QtXml" "QtDBus" "QtPrintSupport" "qwt")
