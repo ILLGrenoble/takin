@@ -720,8 +720,8 @@ ResoResults calc_pop(const PopParams& pop)
 	else
 	{
 		// more general calculation from [zhe07], p. 10, equ. 8
-		t_real dDetHG = tl::determinant(H_G_div);
-		res.dR0 *= std::sqrt(dDetF / dDetHG);
+		res.dR0 *= std::sqrt(std::abs(dDetF / tl::determinant(H_G_div)));
+		//res.dR0 *= std::sqrt(std::abs(tl::determinant(H_div) / tl::determinant(K_geo)));
 
 		if(pop.flags & CALC_MON)
 		{
@@ -745,14 +745,15 @@ ResoResults calc_pop(const PopParams& pop)
 
 			// mono part, [zhe07], p. 10, equ. 10
 			res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(HG_mono_div)));
+			//res.dR0 /= std::sqrt(std::abs(tl::determinant(Hi_mono_div) / tl::determinant(Ki_mono_geo)));
 			res.dR0 /= dmono_refl;  // removes all monochromator intensity factors
 		}
 	}
 
-	if(pop.flags & CALC_MON)
+/*	if(pop.flags & CALC_MON)
 		res.dR0 /= sig2fwhm*sig2fwhm;
 	else
-		res.dR0 /= sig2fwhm*sig2fwhm*sig2fwhm*sig2fwhm;
+		res.dR0 /= sig2fwhm*sig2fwhm*sig2fwhm*sig2fwhm;*/
 	res.dR0 = std::abs(res.dR0);
 
 	if(pop.flags & NORM_TO_SAMPLE)
