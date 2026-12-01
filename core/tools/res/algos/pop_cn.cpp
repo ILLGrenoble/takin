@@ -319,12 +319,9 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	// R0 calculation methods
 	// cancels out in [pop75] equ. 5 and equ. 9
 	//t_real dDetG = tl::determinant(G_collis);
-	t_real dDetF = tl::determinant(F_mosaics);
-	t_real dDetH = tl::determinant(H);
-
 	// [pop75], equ. 9 and equ. 5 (and [zhe07], equ. 7)
 	res.dR0 *= t_real((2.*pi)*(2.*pi)*(2.*pi)*(2.*pi));
-	res.dR0 *= std::sqrt(dDetF / dDetH);
+	res.dR0 *= std::sqrt(std::abs(tl::determinant(F_mosaics) / tl::determinant(H)));
 	res.dR0 /= t_real(8.*pi*8.*pi) * s_th_m * s_th_a;
 
 	if(pop.flags & CALC_MON)
@@ -333,17 +330,15 @@ ResoResults calc_pop_cn(const CNParams& pop)
 		//t_real dDetG_mono = tl::determinant(G_mono_collis);
 
 		// [zhe07], equ. 9
-		t_real dDetF_mono = tl::determinant(F_mono_mosaics);
-		t_real dDetH_mono = tl::determinant(H_mono);
-
-		res.dR0 /= std::sqrt(dDetF_mono / dDetH_mono);
+		res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(H_mono)));
 		res.dR0 *= t_real(2.)/pi * s_th_m / dmono_refl;
 	}
 
 	if(pop.flags & CALC_MON)
-		res.dR0 /= sig2fwhm*sig2fwhm;
+		res.dR0 /= std::pow(sig2fwhm, t_real(3.));
 	else
-		res.dR0 /= sig2fwhm*sig2fwhm*sig2fwhm*sig2fwhm;
+		res.dR0 /= std::pow(sig2fwhm, t_real(9.));
+
 	res.dR0 = std::abs(res.dR0);
 
 	if(pop.flags & NORM_TO_RESVOL)
