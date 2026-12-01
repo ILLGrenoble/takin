@@ -176,13 +176,13 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	// crystal mosaic covariance matrix F, [pop75], Appendix 1
 	t_mat F_mosaics = tl::zero_matrix(POP_NUM_COORDS, POP_NUM_COORDS);
 	F_mosaics(POP_MONO_H, POP_MONO_H) =
-		t_real(1)/(pop.mono_mosaic*pop.mono_mosaic /rads/rads);
+		t_real(1) / (pop.mono_mosaic*pop.mono_mosaic /rads/rads);
 	F_mosaics(POP_MONO_V, POP_MONO_V) =
-		t_real(1)/(mono_mosaic_v*mono_mosaic_v /rads/rads);
+		t_real(1) / (mono_mosaic_v*mono_mosaic_v /rads/rads);
 	F_mosaics(POP_ANA_H, POP_ANA_H) =
-		t_real(1)/(pop.ana_mosaic*pop.ana_mosaic /rads/rads);
+		t_real(1) / (pop.ana_mosaic*pop.ana_mosaic /rads/rads);
 	F_mosaics(POP_ANA_V, POP_ANA_V) =
-		t_real(1)/(ana_mosaic_v*ana_mosaic_v /rads/rads);
+		t_real(1) / (ana_mosaic_v*ana_mosaic_v /rads/rads);
 
 	const t_real s_th_m = units::sin(thetam);
 	const t_real c_th_m = units::cos(thetam);
@@ -335,9 +335,9 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	}
 
 	if(pop.flags & CALC_MON)
-		res.dR0 /= std::pow(sig2fwhm, t_real(3.));
+		res.dR0 /= std::pow(sig2fwhm, t_real(2.));
 	else
-		res.dR0 /= std::pow(sig2fwhm, t_real(9.));
+		res.dR0 /= std::pow(sig2fwhm, t_real(4.));
 
 	res.dR0 = std::abs(res.dR0);
 
