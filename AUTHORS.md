@@ -12,6 +12,7 @@ PRINCIPAL AUTHOR
 CONTRIBUTORS
 ------------
 
+
 **Christian Trageser**
   - mail: c.tragser\<AT\>fz-juelich.de
   - active: 2025 - 2026
@@ -31,7 +32,13 @@ CONTRIBUTORS
 **Mechthild Enderle**
   - active: 2025
   - contributions:
-    - theory of the *eck_ext* algorithm.
+    - initial theory of the *eck_ext* algorithm.
+
+
+**Henrik Jacobsen**
+  - active: 2026
+  - contributions:
+    - bug report for the **pop** r0 factor.
 
 
 **Jens Krüger**
