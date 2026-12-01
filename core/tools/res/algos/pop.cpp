@@ -601,8 +601,8 @@ ResoResults calc_pop(const PopParams& pop)
 		monitor_w = pop.mono_w;
 	if(tl::float_equal<t_real>(monitor_h / cm, 0.))
 		monitor_h = pop.mono_h;
-	//if(tl::float_equal<t_real>(monitor_thick / cm, 0.))
-	//	monitor_thick = pop.mono_thick;
+	if(tl::float_equal<t_real>(monitor_thick / cm, 0.))
+		monitor_thick = pop.mono_thick;
 
 	t_mat G_mono_collis = G_collis;
 	G_mono_collis.resize(POP_PRESAMPLE_V+1, POP_PRESAMPLE_V+1, true);

@@ -42,6 +42,7 @@
 #include <vector>
 #include <tuple>
 #include <utility>
+#include <limits>
 
 #include "tlibs/math/quat.h"
 #include "tlibs/math/geo.h"
@@ -144,7 +145,7 @@ ublas::matrix<T> quadric_proj(const ublas::matrix<T>& quadric, std::size_t iIdx)
 	using t_mat = ublas::matrix<T>;
 	using t_vec = ublas::vector<T>;
 
-	if(tl::float_equal<T>(quadric(iIdx, iIdx), T{0}))
+	if(tl::float_equal<T>(quadric(iIdx, iIdx), T{0}, std::numeric_limits<T>::min()))
 	{
 		tl::log_warn("Cannot project quadric, slicing instead.");
 		return tl::remove_elems(quadric, iIdx);
@@ -177,10 +178,11 @@ ublas::matrix<T> quadric_proj_mat(const ublas::matrix<T>& mat,
 	using t_mat = ublas::matrix<T>;
 	using t_vec = ublas::vector<T>;
 
-	if(tl::float_equal<T>(quadric(iIdx, iIdx), T{0}))
+	if(tl::float_equal<T>(quadric(iIdx, iIdx), T{0}, std::numeric_limits<T>::min()))
 	{
 		tl::log_warn("Cannot project quadric, slicing instead.");
-		return tl::remove_elems(quadric, iIdx);
+		//return tl::remove_elems(quadric, iIdx);
+		return tl::remove_row(mat, iIdx);
 	}
 
 	// symmetric matrix -> col and row are equal to one another and to this average b
@@ -204,7 +206,7 @@ ublas::vector<T> quadric_proj(const ublas::vector<T>& vec,
 {
 	using t_vec = ublas::vector<T>;
 
-	if(tl::float_equal<T>(quadric(iIdx, iIdx), T{0}))
+	if(tl::float_equal<T>(quadric(iIdx, iIdx), T{0}, std::numeric_limits<T>::min()))
 	{
 		tl::log_warn("Cannot project vector part of quadric, slicing instead.");
 		return tl::remove_elem(vec, iIdx);

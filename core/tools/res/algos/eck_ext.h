@@ -1,5 +1,5 @@
 /**
- * implementation of Mechthild's extended version of the Eckold-Sobolev method (see [end25])
+ * implementation of an extended version of the Eckold-Sobolev method by Mechthild and me (see [end25])
  *
  * @author Tobias Weber <tweber@ill.fr>
  * @date mar-2025
@@ -10,7 +10,7 @@
  *
  * ----------------------------------------------------------------------------
  * Takin (inelastic neutron scattering software package)
- * Copyright (C) 2017-2025  Tobias WEBER (Institut Laue-Langevin (ILL),
+ * Copyright (C) 2017-2026  Tobias WEBER (Institut Laue-Langevin (ILL),
  *                          Grenoble, France).
  * Copyright (C) 2013-2017  Tobias WEBER (Technische Universitaet Muenchen
  *                          (TUM), Garching, Germany).

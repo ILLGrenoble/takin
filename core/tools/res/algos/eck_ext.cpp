@@ -1,6 +1,5 @@
 /**
- * implementation of Mechthild's extended version of the Eckold-Sobolev method (see [end25])
- * WARNING: WORK IN PROGRESS
+ * implementation of an extended version of the Eckold-Sobolev method by Mechthild and me (see [end25])
  *
  * @author Tobias Weber <tweber@ill.fr>
  * @date mar-2025
@@ -13,7 +12,7 @@
  *
  * ----------------------------------------------------------------------------
  * Takin (inelastic neutron scattering software package)
- * Copyright (C) 2017-2025  Tobias WEBER (Institut Laue-Langevin (ILL),
+ * Copyright (C) 2017-2026  Tobias WEBER (Institut Laue-Langevin (ILL),
  *                          Grenoble, France).
  * Copyright (C) 2013-2017  Tobias WEBER (Technische Universitaet Muenchen
  *                          (TUM), Garching, Germany).
@@ -86,7 +85,7 @@ enum EckKiKfIdx : std::size_t
 
 static std::tuple<t_mat, t_mat, t_mat, t_real>
 get_mono_vals(const length& src_w, const length& src_h,
-	const length& mono_w, const length& mono_h,
+	const length& mono_w, const length& mono_h, const length& mono_thick,
 	const length& dist_vsrc_mono, const length& dist_hsrc_mono,
 	const length& dist_mono_sample,
 	const wavenumber& ki, const angle& thetam,
@@ -234,6 +233,42 @@ get_mono_vals(const length& src_w, const length& src_h,
 	// [eck14], equ. 54, in the paper the sqrt factor is missing in some other equations
 	t_real refl = dRefl * std::sqrt(pi / (Av(1, 1)));
 
+
+	if(mono_thick > 0.*angs)
+	{
+		t_real c_th_m = units::cos(thetam);
+		t_real thick = mono_thick/angs / s_th_m;
+		t_vec ws = tl::make_vec({ src_w/angs, mono_w/angs, mono_mosaic/rads });
+
+		t_mat matD = ublas::zero_matrix<t_real>(2, 3);
+		matD(0, 0) = 2.*dist_hsrc_mono/angs * t_th_m/ki/angs / ws[0];
+		matD(0, 2) = t_th_m/ki/angs / ws[2];
+		matD(1, 0) = (dist_hsrc_mono/angs - dist_mono_sample/angs) / ki/angs / ws[0];
+		matD(1, 1) = -dist_mono_sample/angs / (ki*angs*s_th_m) / ws[1];
+		matD(1, 2) = (1. - inv_mono_curvh*angs * dist_mono_sample/angs/s_th_m) / ki/angs / ws[2];
+
+		t_vec vecW = tl::make_vec({ 1./ws[0], 1./s_th_m/ws[1], inv_mono_curvh*angs/s_th_m/ws[2] });
+		t_vec vecV = tl::make_vec({ 2.*s_th_m*c_th_m/ws[0], c_th_m/ws[1], inv_mono_curvh*angs*c_th_m/ws[2] });
+		if(t_th_m < 0.)
+			vecV = -vecV;
+
+		t_real vv = 0.5 * (ublas::inner_prod(vecV, vecV) + 1. / thick / thick);
+		t_real vw = ublas::inner_prod(vecV, vecW);
+		t_vec Dv = ublas::prod(matD, vecV);
+		t_mat DvDv = 0.25 * ublas::outer_prod(Dv, Dv) / vv;
+
+		for(int i = 0; i < 2; ++i)
+		{
+			for(int j = 0; j < 2; ++j)
+				A(i, j) -= DvDv(i, j);
+			B(i, 1) -= 0.5 * Dv[i]*vw / vv;
+		}
+		C(1, 1) -= 0.25 * vw*vw / vv;
+
+		refl /= std::sqrt(2.*vv) * thick;
+	}
+
+
 	return std::make_tuple(A, B, C, refl);
 }
 
@@ -362,10 +397,9 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	std::future<std::tuple<t_mat, t_mat, t_mat, t_real>> futMono
 		= std::async(lpol, get_mono_vals,
 			eck.src_w * dMultSrc, eck.src_h * dMultSrc,
-			eck.mono_w * dMultMono, eck.mono_h * dMultMono,
+			eck.mono_w * dMultMono, eck.mono_h * dMultMono, eck.mono_thick * dMultMono,
 			eck.dist_vsrc_mono,  eck.dist_hsrc_mono,
-			eck.dist_mono_sample,
-			eck.ki, thetam,
+			eck.dist_mono_sample, eck.ki, thetam,
 			fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
 			fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
 			fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
@@ -375,10 +409,9 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	std::future<std::tuple<t_mat, t_mat, t_mat, t_real>> futAna
 		= std::async(lpol, get_mono_vals,
 			eck.det_w * dMultDet, eck.det_h * dMultDet,
-			eck.ana_w * dMultAna, eck.ana_h * dMultAna,
+			eck.ana_w * dMultAna, eck.ana_h * dMultAna, eck.ana_thick * dMultAna,
 			eck.dist_ana_det, eck.dist_ana_det,
-			eck.dist_sample_ana,
-			eck.kf, -thetaa,
+			eck.dist_sample_ana, eck.kf, -thetaa,
 			fwhm2sig * eck.coll_h_post_ana, fwhm2sig * eck.coll_h_post_sample,
 			fwhm2sig * eck.coll_v_post_ana, fwhm2sig * eck.coll_v_post_sample,
 			fwhm2sig * eck.ana_mosaic, fwhm2sig * ana_mosaic_v,
@@ -668,11 +701,12 @@ ResoResults calc_eck_ext(const EckParams& eck)
 		if(tl::float_equal<t_real>(dist_mono_monitor / cm, 0.))
 			dist_mono_monitor = eck.dist_mono_sample;
 
+		// same as above for mono, only with the mon->monitor distance
 		auto tupMon = get_mono_vals(
 			eck.src_w * dMultSrc, eck.src_h * dMultSrc,
-			eck.mono_w * dMultMono, eck.mono_h * dMultMono,
-			eck.dist_vsrc_mono, eck.dist_hsrc_mono, dist_mono_monitor,
-			eck.ki, thetam,
+			eck.mono_w * dMultMono, eck.mono_h * dMultMono, eck.mono_thick * dMultMono,
+			eck.dist_vsrc_mono, eck.dist_hsrc_mono,
+			dist_mono_monitor, eck.ki, thetam,
 			fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
 			fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
 			fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,

@@ -82,7 +82,7 @@ enum EckKiKfIdx : std::size_t
 
 static std::tuple<t_mat, t_vec, t_real, t_real, t_real>
 get_mono_vals(const length& src_w, const length& src_h,
-	const length& mono_w, const length& mono_h,
+	const length& mono_w, const length& mono_h, const length& mono_thick,
 	const length& dist_vsrc_mono, const length& dist_hsrc_mono,
 	const length& dist_mono_sample,
 	const wavenumber& ki, const angle& thetam,
@@ -229,6 +229,46 @@ get_mono_vals(const length& src_w, const length& src_h,
 	t_real refl = dRefl * std::sqrt(pi / (Av(1, 1)));
 
 
+	if(mono_thick > 0.*angs)
+	{
+		t_real c_th_m = units::cos(thetam);
+		t_real thick = mono_thick/angs / s_th_m;
+		t_vec ws = tl::make_vec({ src_w/angs, mono_w/angs, mono_mosaic/rads });
+
+		t_mat matD = ublas::zero_matrix<t_real>(2, 3);
+		matD(0, 0) = 2.*dist_hsrc_mono/angs * t_th_m/ki/angs / ws[0];
+		matD(0, 2) = t_th_m/ki/angs / ws[2];
+		matD(1, 0) = (dist_hsrc_mono/angs - dist_mono_sample/angs) / ki/angs / ws[0];
+		matD(1, 1) = -dist_mono_sample/angs / (ki*angs*s_th_m) / ws[1];
+		matD(1, 2) = (1. - inv_mono_curvh*angs * dist_mono_sample/angs/s_th_m) / ki/angs / ws[2];
+
+		t_vec vecW = tl::make_vec({ 1./ws[0], 1./s_th_m/ws[1], inv_mono_curvh*angs/s_th_m/ws[2] });
+		t_vec vecV = tl::make_vec({ 2.*s_th_m*c_th_m/ws[0], c_th_m/ws[1], inv_mono_curvh*angs*c_th_m/ws[2] });
+		if(t_th_m < 0.)
+			vecV = -vecV;
+
+		t_real vv = 0.5 * (ublas::inner_prod(vecV, vecV) + 1. / thick / thick);
+		t_vec Dv = 0.5 * ublas::prod(matD, vecV);
+
+		t_mat Avv = ublas::zero_matrix<t_real>(4, 4);
+		t_vec bv = ublas::zero_vector<t_real>(4);
+
+		tl::submatrix_copy(Avv, A, 0, 0);
+		tl::subvector_copy(bv, B, 0);
+
+		Avv(0, 3) = Avv(3, 0) = Dv[0];
+		Avv(1, 3) = Avv(3, 1) = Dv[1];
+		Avv(3, 3) = vv;
+		bv[3] = 2. * ublas::inner_prod(vecV, vecW) * pos_y/angs;
+
+		A = quadric_proj(Avv, 3);
+		B = quadric_proj(bv, Avv, 3);
+		C -= 0.25 * bv[3]*bv[3] / vv;
+
+		refl /= std::sqrt(2.*vv) * thick;
+	}
+
+
 	return std::make_tuple(A, B, C, D, refl);
 }
 
@@ -349,7 +389,7 @@ ResoResults calc_eck(const EckParams& eck)
 	std::future<std::tuple<t_mat, t_vec, t_real, t_real, t_real>> futMono
 		= std::async(lpol, get_mono_vals,
 			dMultSrc * eck.src_w, dMultSrc * eck.src_h,
-			dMultMono * eck.mono_w, dMultMono * eck.mono_h,
+			dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
 			eck.dist_vsrc_mono,  eck.dist_hsrc_mono,
 			eck.dist_mono_sample,
 			eck.ki, thetam,
@@ -386,7 +426,7 @@ ResoResults calc_eck(const EckParams& eck)
 	std::future<std::tuple<t_mat, t_vec, t_real, t_real, t_real>> futAna
 		= std::async(lpol, get_mono_vals,
 			dMultDet * eck.det_w, dMultDet * eck.det_h,
-			dMultAna * eck.ana_w, dMultAna * eck.ana_h,
+			dMultAna * eck.ana_w, dMultAna * eck.ana_h, dMultAna * eck.ana_thick,
 			eck.dist_ana_det, eck.dist_ana_det,
 			eck.dist_sample_ana,
 			eck.kf, -thetaa,
@@ -566,7 +606,7 @@ ResoResults calc_eck(const EckParams& eck)
 
 			auto tupMon = get_mono_vals(
 				dMultSrc * eck.src_w, dMultSrc * eck.src_h,
-				dMultMono * eck.mono_w, dMultMono * eck.mono_h,
+				dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
 				eck.dist_vsrc_mono, eck.dist_hsrc_mono,
 				dist_mono_monitor,
 				eck.ki, thetam,
@@ -579,7 +619,7 @@ ResoResults calc_eck(const EckParams& eck)
 
 			auto tupMonV = get_mono_vals(
 				dMultSrc * eck.src_w, dMultSrc * eck.src_h,
-				dMultMono * eck.mono_w, dMultMono * eck.mono_h,
+				dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
 				eck.dist_vsrc_mono, eck.dist_hsrc_mono,
 				dist_mono_monitor,
 				eck.ki, thetam,
