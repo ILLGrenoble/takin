@@ -587,95 +587,92 @@ ResoResults calc_eck(const EckParams& eck)
 	res.dResVol = tl::get_ellipsoid_volume(res.reso);
 	bool use_monitor = (eck.flags & CALC_MON) != 0;
 
-	if(eck.flags & CALC_ALT_R0)
+	/*
+	// alternate R0 normalisation factor, see [mit84], equ. A.57
+	res.dR0 = mitch_R0<t_real>(use_monitor, dReflM*ki_factor, dReflA*kf_factor,
+		tl::get_ellipsoid_volume(Arot), tl::get_ellipsoid_volume(Erot),
+		res.dResVol, false);
+	*/
+
+	res.dR0 = Z;
+
+	if(use_monitor)
 	{
-		// alternate R0 normalisation factor, see [mit84], equ. A.57
-		res.dR0 = mitch_R0<t_real>(use_monitor, dReflM*ki_factor, dReflA*kf_factor,
-			tl::get_ellipsoid_volume(Arot), tl::get_ellipsoid_volume(Erot),
-			res.dResVol, false);
+		length dist_mono_monitor = eck.dist_mono_monitor;
+		if(tl::float_equal<t_real>(dist_mono_monitor / cm, 0.))
+			dist_mono_monitor = eck.dist_mono_sample;
+
+		auto tupMon = get_mono_vals(
+			dMultSrc * eck.src_w, dMultSrc * eck.src_h,
+			dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
+			eck.dist_vsrc_mono, eck.dist_hsrc_mono,
+			dist_mono_monitor,
+			eck.ki, thetam,
+			fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
+			fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
+			fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
+			inv_mono_curvh, inv_mono_curvv,
+			angs, 0.*angs,
+			dmono_refl);
+
+		auto tupMonV = get_mono_vals(
+			dMultSrc * eck.src_w, dMultSrc * eck.src_h,
+			dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
+			eck.dist_vsrc_mono, eck.dist_hsrc_mono,
+			dist_mono_monitor,
+			eck.ki, thetam,
+			fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
+			fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
+			fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
+			inv_mono_curvh, inv_mono_curvv,
+			0.*angs, angs,
+			dmono_refl);
+
+		length monitor_w = eck.monitor_w;
+		length monitor_h = eck.monitor_h;
+		length monitor_thick = eck.monitor_thick;
+		if(tl::float_equal<t_real>(monitor_w / cm, 0.))
+			monitor_w = eck.mono_w;
+		if(tl::float_equal<t_real>(monitor_h / cm, 0.))
+			monitor_h = eck.mono_h;
+		if(tl::float_equal<t_real>(monitor_thick / cm, 0.))
+			monitor_thick = eck.mono_thick;
+
+		t_mat mon_B = tl::column_matrix<t_mat>({ tl::zero_v<t_vec>(3), std::get<1>(tupMon), std::get<1>(tupMonV) });
+		t_mat mon_C = tl::diag_matrix<t_mat>({ 0., std::get<2>(tupMon), std::get<3>(tupMonV) });
+
+		t_real mon_shape = eck.bMonitorRect ? 0.5/var_uniform/var_uniform : 0.5/var_circular/var_circular;
+		t_mat mon_dims = tl::diag_matrix<t_mat>({
+			0.5/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
+			mon_shape / (monitor_w*monitor_w /angs/angs),
+			mon_shape / (monitor_h*monitor_h /angs/angs) });
+
+		t_mat mon_int = ublas::zero_matrix<t_real>(6, 6);
+		tl::submatrix_copy<t_mat>(mon_int, std::get<0>(tupMon), 0, 0);
+		tl::submatrix_copy<t_mat>(mon_int, 0.5 * ublas::trans(mon_B), 3, 0);
+		tl::submatrix_copy<t_mat>(mon_int, 0.5 * mon_B, 0, 3);
+		tl::submatrix_copy<t_mat>(mon_int, mon_C + mon_dims, 3, 3);
+
+		// removes all monochromator intensity factors
+		res.dR0 *= ki_factor;
+		res.dR0 *= twopi*fwhm2sig*fwhm2sig * eck.mono_mosaic/rads * mono_mosaic_v/rads;
+		res.dR0 *= std::sqrt(std::abs(tl::determinant(mon_int)));
+		res.dR0 /= std::get<4>(tupMon) * pi*pi*pi;
+		res.dR0 /= std::sqrt(6.*6.*6. / pi/pi/pi);
+
+		// convert to pop prefactors for comparison
+		res.dR0 *= 288. * pi / std::pow(angs / cm, 3.);
+
+		//res.dR0 /= dReflM;
 	}
-	else
+
+
+	if(!(eck.flags & NORM_TO_RESVOL))
 	{
-		res.dR0 = Z;
-
-		if(use_monitor)
-		{
-			length dist_mono_monitor = eck.dist_mono_monitor;
-			if(tl::float_equal<t_real>(dist_mono_monitor / cm, 0.))
-				dist_mono_monitor = eck.dist_mono_sample;
-
-			auto tupMon = get_mono_vals(
-				dMultSrc * eck.src_w, dMultSrc * eck.src_h,
-				dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
-				eck.dist_vsrc_mono, eck.dist_hsrc_mono,
-				dist_mono_monitor,
-				eck.ki, thetam,
-				fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
-				fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
-				fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
-				inv_mono_curvh, inv_mono_curvv,
-				angs, 0.*angs,
-				dmono_refl);
-
-			auto tupMonV = get_mono_vals(
-				dMultSrc * eck.src_w, dMultSrc * eck.src_h,
-				dMultMono * eck.mono_w, dMultMono * eck.mono_h, dMultMono * eck.mono_thick,
-				eck.dist_vsrc_mono, eck.dist_hsrc_mono,
-				dist_mono_monitor,
-				eck.ki, thetam,
-				fwhm2sig * coll_h_pre_mono, fwhm2sig * eck.coll_h_pre_sample,
-				fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
-				fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
-				inv_mono_curvh, inv_mono_curvv,
-				0.*angs, angs,
-				dmono_refl);
-
-			length monitor_w = eck.monitor_w;
-			length monitor_h = eck.monitor_h;
-			length monitor_thick = eck.monitor_thick;
-			if(tl::float_equal<t_real>(monitor_w / cm, 0.))
-				monitor_w = eck.mono_w;
-			if(tl::float_equal<t_real>(monitor_h / cm, 0.))
-				monitor_h = eck.mono_h;
-			if(tl::float_equal<t_real>(monitor_thick / cm, 0.))
-				monitor_thick = eck.mono_thick;
-
-			t_mat mon_B = tl::column_matrix<t_mat>({ tl::zero_v<t_vec>(3), std::get<1>(tupMon), std::get<1>(tupMonV) });
-			t_mat mon_C = tl::diag_matrix<t_mat>({ 0., std::get<2>(tupMon), std::get<3>(tupMonV) });
-
-			t_real mon_shape = eck.bMonitorRect ? 0.5/var_uniform/var_uniform : 0.5/var_circular/var_circular;
-			t_mat mon_dims = tl::diag_matrix<t_mat>({
-				0.5/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
-				mon_shape / (monitor_w*monitor_w /angs/angs),
-				mon_shape / (monitor_h*monitor_h /angs/angs) });
-
-			t_mat mon_int = ublas::zero_matrix<t_real>(6, 6);
-			tl::submatrix_copy<t_mat>(mon_int, std::get<0>(tupMon), 0, 0);
-			tl::submatrix_copy<t_mat>(mon_int, 0.5 * ublas::trans(mon_B), 3, 0);
-			tl::submatrix_copy<t_mat>(mon_int, 0.5 * mon_B, 0, 3);
-			tl::submatrix_copy<t_mat>(mon_int, mon_C + mon_dims, 3, 3);
-
-			// removes all monochromator intensity factors
-			res.dR0 *= ki_factor;
-			res.dR0 *= twopi*fwhm2sig*fwhm2sig * eck.mono_mosaic/rads * mono_mosaic_v/rads;
-			res.dR0 *= std::sqrt(std::abs(tl::determinant(mon_int)));
-			res.dR0 /= std::get<4>(tupMon) * pi*pi*pi;
-			res.dR0 /= std::sqrt(6.*6.*6. / pi/pi/pi);
-
-			// convert to pop prefactors for comparison
-			res.dR0 *= 288. * pi / std::pow(angs / cm, 3.);
-
-			//res.dR0 /= dReflM;
-		}
-
-
-		if(!(eck.flags & NORM_TO_RESVOL))
-		{
-			// missing volume prefactor to normalise gaussian,
-			// cf. equ. 56 in [eck14] to equ. 1 in [pop75] and equ. A.57 in [mit84]
-			// res.dR0 /= std::sqrt(std::abs(tl::determinant(res.reso))) / (twopi*twopi);
-			res.dR0 *= res.dResVol * t_real(8);
-		}
+		// missing volume prefactor to normalise gaussian,
+		// cf. equ. 56 in [eck14] to equ. 1 in [pop75] and equ. A.57 in [mit84]
+		// res.dR0 /= std::sqrt(std::abs(tl::determinant(res.reso))) / (twopi*twopi);
+		res.dR0 *= res.dResVol * t_real(8);
 	}
 
 	res.dR0 *= std::exp(-W);

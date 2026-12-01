@@ -257,10 +257,6 @@ bool TASReso::LoadRes(const char* pcXmlFile)
 		m_reso.flags |= CALC_MON;
 	else
 		m_reso.flags &= ~CALC_MON;
-	if(xml.Query<int>((strXmlRoot + "reso/use_alt_R0").c_str(), 0))
-		m_reso.flags |= CALC_ALT_R0;
-	else
-		m_reso.flags &= ~CALC_ALT_R0;
 	if(xml.Query<int>((strXmlRoot + "reso/use_samplevol").c_str(), 0))
 		m_reso.flags |= NORM_TO_SAMPLE;
 	else
@@ -272,14 +268,6 @@ bool TASReso::LoadRes(const char* pcXmlFile)
 	m_R0_scale = xml.Query<t_real>((strXmlRoot + "reso/r0_scale").c_str(), 1.);
 
 	// for compatibility with old version
-	boost::optional<int> opGenR0 = xml.QueryOpt<int>((strXmlRoot + "reso/use_general_R0").c_str());
-	if(opGenR0)
-	{
-		if(*opGenR0)
-			m_reso.flags &= ~CALC_ALT_R0;
-		else
-			m_reso.flags |= CALC_ALT_R0;
-	}
 	boost::optional<int> opKfKi = xml.QueryOpt<int>((strXmlRoot + "reso/use_kfki").c_str());
 	if(opKfKi)
 	{

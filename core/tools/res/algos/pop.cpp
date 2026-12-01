@@ -680,101 +680,98 @@ ResoResults calc_pop(const PopParams& pop)
 	// --------------------------------------------------------------------
 	t_real dDetF = tl::determinant(F_mosaics);
 
-	if(pop.flags & CALC_ALT_R0)
+	/*
+	// resolution volume, [pop75], equ. 13a & 16
+	// [D] = 1/cm, [SI] = cm^2
+	t_mat DSiDt = tl::transform_inv(SI_geo, D_geo_div_trafo, true);
+	t_mat DSiDti;
+	if(!tl::inverse(DSiDt, DSiDti))
 	{
-		// resolution volume, [pop75], equ. 13a & 16
-		// [D] = 1/cm, [SI] = cm^2
-		t_mat DSiDt = tl::transform_inv(SI_geo, D_geo_div_trafo, true);
-		t_mat DSiDti;
-		if(!tl::inverse(DSiDt, DSiDti))
+		res.bOk = false;
+		res.strErr = "R0 factor cannot be calculated.";
+		return res;
+	}
+	DSiDti += G_collis;
+
+	t_real dDetS = tl::determinant(S_geo);
+	t_real dDetK = tl::determinant(K_geo);
+	t_real dDetDSiDti = tl::determinant(DSiDti);
+
+	// [pop75], equs. 13a & 16
+	res.dR0 *= std::sqrt(dDetS*dDetF / (dDetK*dDetDSiDti));
+
+	if(pop.flags & CALC_MON)
+	{
+		// mono part
+		t_mat DSiDt_mono = tl::transform_inv(SI_mono_geo, D_mono_geo_div_trafo, true);
+		t_mat DSiDti_mono;
+		if(!tl::inverse(DSiDt_mono, DSiDti_mono))
 		{
 			res.bOk = false;
-			res.strErr = "R0 factor cannot be calculated.";
+			res.strErr = "R0_mono factor cannot be calculated.";
 			return res;
 		}
-		DSiDti += G_collis;
+		DSiDti_mono += G_mono_collis;
 
-		t_real dDetS = tl::determinant(S_geo);
-		t_real dDetK = tl::determinant(K_geo);
-		t_real dDetDSiDti = tl::determinant(DSiDti);
+		t_real dDetS_mono = tl::determinant(S_mono_geo);
+		t_real dDetF_mono = tl::determinant(F_mono_mosaics);
+		t_real dDetK_mono = tl::determinant(K_mono_geo);
+		t_real dDetDSiDti_mono = tl::determinant(DSiDti_mono);
 
-		// [pop75], equs. 13a & 16
-		res.dR0 *= std::sqrt(dDetS*dDetF / (dDetK*dDetDSiDti));
-
-		if(pop.flags & CALC_MON)
-		{
-			// mono part
-			t_mat DSiDt_mono = tl::transform_inv(SI_mono_geo, D_mono_geo_div_trafo, true);
-			t_mat DSiDti_mono;
-			if(!tl::inverse(DSiDt_mono, DSiDti_mono))
-			{
-				res.bOk = false;
-				res.strErr = "R0_mono factor cannot be calculated.";
-				return res;
-			}
-			DSiDti_mono += G_mono_collis;
-
-			t_real dDetS_mono = tl::determinant(S_mono_geo);
-			t_real dDetF_mono = tl::determinant(F_mono_mosaics);
-			t_real dDetK_mono = tl::determinant(K_mono_geo);
-			t_real dDetDSiDti_mono = tl::determinant(DSiDti_mono);
-
-			res.dR0 /= std::sqrt(std::abs(dDetS_mono*dDetF_mono / (dDetK_mono*dDetDSiDti_mono)));
-			res.dR0 /= dmono_refl;  // removes all monochromator intensity factors
-		}
-
-		if(pop.flags & CALC_MON)
-			res.dR0 /= std::pow(sig2fwhm, 2.);
-		else
-			res.dR0 /= std::pow(sig2fwhm, 4.);
+		res.dR0 /= std::sqrt(std::abs(dDetS_mono*dDetF_mono / (dDetK_mono*dDetDSiDti_mono)));
+		res.dR0 /= dmono_refl;  // removes all monochromator intensity factors
 	}
+
+	if(pop.flags & CALC_MON)
+		res.dR0 /= std::pow(sig2fwhm, 2.);
 	else
+		res.dR0 /= std::pow(sig2fwhm, 4.);
+	*/
+
+	// general calculation from [zhe07], p. 10, equ. 8
+	res.dR0 *= std::sqrt(std::abs(dDetF / tl::determinant(H_G_div)));
+	res.dR0 *= std::sqrt(std::abs(tl::determinant(H_div) / tl::determinant(K_geo)));
+	res.dR0 /= pop.mono_thick * pop.ana_thick / cm/cm / std::abs(s_th_m * s_th_a)
+		* pop.dist_hsrc_mono * pop.dist_vsrc_mono / cm/cm
+		* pop.dist_mono_sample * pop.dist_mono_sample /cm/cm
+		* pop.dist_sample_ana * pop.dist_sample_ana /cm/cm
+		* pop.dist_ana_det * pop.dist_ana_det / cm/cm;
+
+	if(pop.flags & CALC_MON)
 	{
-		// more general calculation from [zhe07], p. 10, equ. 8
-		res.dR0 *= std::sqrt(std::abs(dDetF / tl::determinant(H_G_div)));
-		res.dR0 *= std::sqrt(std::abs(tl::determinant(H_div) / tl::determinant(K_geo)));
-		res.dR0 /= pop.mono_thick * pop.ana_thick / cm/cm / std::abs(s_th_m * s_th_a)
-			* pop.dist_hsrc_mono * pop.dist_vsrc_mono / cm/cm
-			* pop.dist_mono_sample * pop.dist_mono_sample /cm/cm
-			* pop.dist_sample_ana * pop.dist_sample_ana /cm/cm
-			* pop.dist_ana_det * pop.dist_ana_det / cm/cm;
-
-		if(pop.flags & CALC_MON)
+		t_mat Ki_mono_geo;
+		if(!tl::inverse(K_mono_geo, Ki_mono_geo))
 		{
-			t_mat Ki_mono_geo;
-			if(!tl::inverse(K_mono_geo, Ki_mono_geo))
-			{
-				res.bOk = false;
-				res.strErr = "Matrix K_mono cannot be inverted.";
-				return res;
-			}
-
-			t_mat Hi_mono_div = tl::transform_inv(Ki_mono_geo, D_mono_geo_div_trafo, true);
-			t_mat HG_mono_div;
-			if(!tl::inverse(Hi_mono_div, HG_mono_div))
-			{
-				res.bOk = false;
-				res.strErr = "Matrix H_mono^(-1) cannot be inverted.";
-				return res;
-			}
-			HG_mono_div += G_mono_collis;
-
-			// mono part, [zhe07], p. 10, equ. 10
-			res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(HG_mono_div)));
-			res.dR0 *= std::sqrt(std::abs(tl::determinant(Hi_mono_div) / tl::determinant(Ki_mono_geo)));
-
-			// removes all monochromator intensity factors
-			res.dR0 /= dmono_refl * std::abs(s_th_m)
-				/ pop.mono_thick * cm
-				/ pop.dist_hsrc_mono / pop.dist_vsrc_mono * cm*cm
-				/ dist_mono_monitor / dist_mono_monitor * cm*cm;
+			res.bOk = false;
+			res.strErr = "Matrix K_mono cannot be inverted.";
+			return res;
 		}
 
-		if(pop.flags & CALC_MON)
-			res.dR0 /= std::pow(sig2fwhm, 3.);
-		else
-			res.dR0 /= std::pow(sig2fwhm, 9.);
+		t_mat Hi_mono_div = tl::transform_inv(Ki_mono_geo, D_mono_geo_div_trafo, true);
+		t_mat HG_mono_div;
+		if(!tl::inverse(Hi_mono_div, HG_mono_div))
+		{
+			res.bOk = false;
+			res.strErr = "Matrix H_mono^(-1) cannot be inverted.";
+			return res;
+		}
+		HG_mono_div += G_mono_collis;
+
+		// mono part, [zhe07], p. 10, equ. 10
+		res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(HG_mono_div)));
+		res.dR0 *= std::sqrt(std::abs(tl::determinant(Hi_mono_div) / tl::determinant(Ki_mono_geo)));
+
+		// removes all monochromator intensity factors
+		res.dR0 /= dmono_refl * std::abs(s_th_m)
+			/ pop.mono_thick * cm
+			/ pop.dist_hsrc_mono / pop.dist_vsrc_mono * cm*cm
+			/ dist_mono_monitor / dist_mono_monitor * cm*cm;
 	}
+
+	if(pop.flags & CALC_MON)
+		res.dR0 /= std::pow(sig2fwhm, 3.);
+	else
+		res.dR0 /= std::pow(sig2fwhm, 9.);
 
 	res.dR0 = std::abs(res.dR0);
 

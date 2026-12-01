@@ -2404,7 +2404,7 @@
           <property name="spacing">
            <number>1</number>
           </property>
-          <item row="3" column="0">
+          <item row="1" column="0">
            <widget class="QCheckBox" name="checkUseResVol">
             <property name="toolTip">
              <string>Normalise R0 to the resolution volume. Leave unchecked, this normalisation is implicitly done in MC neutron generation.</string>
@@ -2417,7 +2417,7 @@
             </property>
            </widget>
           </item>
-          <item row="1" column="0">
+          <item row="0" column="0">
            <widget class="QCheckBox" name="checkUseSampleVol">
             <property name="toolTip">
              <string>Normalise R0 to the sample volume.</string>
@@ -2427,19 +2427,6 @@
             </property>
             <property name="checked">
              <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="0">
-           <widget class="QCheckBox" name="checkUseAltR0">
-            <property name="toolTip">
-             <string>Use alternate R0 calculation method. Should normally be left unchecked.</string>
-            </property>
-            <property name="text">
-             <string>Use Alternate R0 Factor</string>
-            </property>
-            <property name="checked">
-             <bool>false</bool>
             </property>
            </widget>
           </item>
@@ -5434,7 +5421,6 @@
   <tabstop>spinSamplePosZ</tabstop>
   <tabstop>spinSampleRotationZ</tabstop>
   <tabstop>spinScatterKfAngle</tabstop>
-  <tabstop>checkUseAltR0</tabstop>
   <tabstop>checkUseSampleVol</tabstop>
   <tabstop>checkUseResVol</tabstop>
   <tabstop>spinDistTofPulseMono</tabstop>

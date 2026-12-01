@@ -116,10 +116,6 @@ void ResoDlg::Calc()
 		}
 
 
-		if(checkUseAltR0->isChecked())
-			tas.flags |= CALC_ALT_R0;
-		else
-			tas.flags &= ~CALC_ALT_R0;
 		if(checkUseKi3->isChecked())
 			tas.flags |= CALC_KI3;
 		else

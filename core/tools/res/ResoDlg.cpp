@@ -197,7 +197,6 @@ ResoDlg::ResoDlg(QWidget *pParent, QSettings* pSettings)
 	m_vecPosEditNames = {"reso/E", "reso/Q", "reso/ki", "reso/kf"};
 
 	m_vecCheckBoxes = {
-		checkUseAltR0,
 		checkUseKi3, checkUseKf3,
 		checkUseKi, checkUseKf,
 		checkUseMonKi, checkUseMonitor,
@@ -206,7 +205,6 @@ ResoDlg::ResoDlg(QWidget *pParent, QSettings* pSettings)
 		checkTof2PulseCounterRot, checkTof2MonoCounterRot,
 	};
 	m_vecCheckNames = {
-		"reso/use_alt_R0",
 		"reso/use_ki3", "reso/use_kf3",
 		"reso/use_ki", "reso/use_kf",
 		"reso/use_monki", "reso/use_mon",
