@@ -149,7 +149,7 @@ void PowderFitDlg::Calc()
 
 
 		std::vector<t_real> vecRes = { dKi, 0., 0., 0. };
-		std::vector<t_real> vecResErr = { dKi*0.25, 0.5, vecRes[2]*0.25, vecRes[3]*0.25,};
+		std::vector<t_real> vecResErr = { t_real(dKi*0.25), t_real(0.5), t_real(vecRes[2]*0.25), t_real(vecRes[3]*0.25)};
 
 		bool bFitOk = 0;
 		try

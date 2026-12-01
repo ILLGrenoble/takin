@@ -57,8 +57,12 @@ static const auto angs = tl::get_one_angstrom<t_real>();
 static const auto cm = tl::get_one_centimeter<t_real>();
 static const auto rads = tl::get_one_radian<t_real>();
 static const auto meV = tl::get_one_meV<t_real>();
+static const t_real zero = t_real(0);
+static const t_real one = t_real(1);
+static const t_real half = t_real(0.5);
+static const t_real two = t_real(2);
 static const t_real pi = tl::get_pi<t_real>();
-static const t_real twopi = t_real(2) * tl::get_pi<t_real>();
+static const t_real twopi = two * tl::get_pi<t_real>();
 static const t_real fwhm2sig = tl::get_FWHM2SIGMA<t_real>();
 
 
@@ -99,32 +103,32 @@ get_mono_vals(const length& src_w, const length& src_h,
 	// A matrix: formula 26 in [eck14]
 	t_mat A = ublas::identity_matrix<t_real>(3);
 	{
-		const auto A_t0 = t_real(1) / mono_mosaic;
+		const auto A_t0 = one / mono_mosaic;
 		const auto A_tx = inv_mono_curvh*dist_mono_sample / s_th_m;
 		const auto A_t1 = A_t0*A_tx;
 
-		A(0, 0) = t_real(0.5) / (ki*angs*ki*angs) * t_th_m*t_th_m *
+		A(0, 0) = half / (ki*angs*ki*angs) * t_th_m*t_th_m *
 		(
-/*a*/		+ units::pow<2>(t_real(2)/coll_h_pre_mono) *rads*rads
-/*b*/		+ units::pow<2>(t_real(2)*dist_hsrc_mono/src_w)
+/*a*/		+ units::pow<2>(two/coll_h_pre_mono) *rads*rads
+/*b*/		+ units::pow<2>(two*dist_hsrc_mono/src_w)
 /*c*/		+ A_t0*A_t0 * rads*rads
 		);
-		A(0, 1) = A(1, 0) = t_real(0.5) / (ki*angs*ki*angs) * t_th_m *
+		A(0, 1) = A(1, 0) = half / (ki*angs*ki*angs) * t_th_m *
 		(
-/*w*/		+ t_real(2)*tl::my_units_pow2(t_real(1)/coll_h_pre_mono) *rads*rads
-/*x*/		+ t_real(2)*dist_hsrc_mono*(dist_hsrc_mono-dist_mono_sample)/(src_w*src_w)
+/*w*/		+ two*tl::my_units_pow2(one/coll_h_pre_mono) *rads*rads
+/*x*/		+ two*dist_hsrc_mono*(dist_hsrc_mono-dist_mono_sample)/(src_w*src_w)
 /*y*/		+ A_t0*A_t0 * rads*rads
 /*z*/		- A_t0*A_t1 * rads*rads
 		);
-		A(1, 1) = t_real(0.5) / (ki*angs*ki*angs) *
+		A(1, 1) = half / (ki*angs*ki*angs) *
 		(
-/*1*/		+ units::pow<2>(t_real(1)/coll_h_pre_mono) *rads*rads
-/*2*/		+ units::pow<2>(t_real(1)/coll_h_pre_sample) *rads*rads
+/*1*/		+ units::pow<2>(one/coll_h_pre_mono) *rads*rads
+/*2*/		+ units::pow<2>(one/coll_h_pre_sample) *rads*rads
 /*3*/		+ units::pow<2>((dist_hsrc_mono-dist_mono_sample)/src_w)
 /*4*/		+ units::pow<2>(dist_mono_sample/(mono_w*s_th_m))
 
 /*5*/		+ A_t0*A_t0 * rads*rads
-/*6*/		- t_real(2)*A_t0*A_t1 * rads*rads
+/*6*/		- two*A_t0*A_t1 * rads*rads
 /*7*/		+ A_t1*A_t1 * rads*rads
 		);
 	}
@@ -135,30 +139,30 @@ get_mono_vals(const length& src_w, const length& src_h,
 	// corresponding pre-mono terms commented out in Av, as they are not considered there
 	t_mat Av(2, 2);
 	{
-		const auto Av_t0 = t_real(0.5) / (mono_mosaic_v*s_th_m);
+		const auto Av_t0 = half / (mono_mosaic_v*s_th_m);
 		const auto Av_t1 = inv_mono_curvv*dist_mono_sample / mono_mosaic_v;
 
-		Av(0, 0) = t_real(0.5) / (ki*angs*ki*angs) *
+		Av(0, 0) = half / (ki*angs*ki*angs) *
 		(
-/*1*/	//	+ units::pow<2>(t_real(1) / coll_v_pre_mono) *rads*rads	// missing in paper?
-/*2*/		+ units::pow<2>(t_real(1) / coll_v_pre_sample) *rads*rads
+/*1*/	//	+ units::pow<2>(one / coll_v_pre_mono) *rads*rads	// missing in paper?
+/*2*/		+ units::pow<2>(one / coll_v_pre_sample) *rads*rads
 /*~3*/		+ units::pow<2>(dist_mono_sample / src_h)
 /*4*/		+ units::pow<2>(dist_mono_sample / mono_h)
 
 /*5*/		+ Av_t0*Av_t0 * rads*rads
-/*6*/		- t_real(2)*Av_t0*Av_t1 * rads*rads     // typo in paper?
+/*6*/		- two*Av_t0*Av_t1 * rads*rads     // typo in paper?
 /*7*/		+ Av_t1*Av_t1 * rads*rads               // missing in paper?
 		);
-		Av(0, 1) = Av(1, 0) = t_real(0.5) / (ki*angs*ki*angs) *
+		Av(0, 1) = Av(1, 0) = half / (ki*angs*ki*angs) *
 		(
 /*w*/	//	- units::pow<2>(1./coll_v_pre_mono) *rads*rads   // missing in paper?
 /*~x*/		+ dist_vsrc_mono*dist_mono_sample/(src_h*src_h)
 /*y*/		- Av_t0*Av_t0 * rads*rads
 /*z*/		+ Av_t0*Av_t1 * rads*rads
 		);
-		Av(1, 1) = t_real(0.5) / (ki*angs*ki*angs) *
+		Av(1, 1) = half / (ki*angs*ki*angs) *
 		(
-/*a*/		+ units::pow<2>(t_real(1)/coll_v_pre_mono) *rads*rads
+/*a*/		+ units::pow<2>(one / coll_v_pre_mono) *rads*rads
 /*b*/		+ units::pow<2>(dist_vsrc_mono/src_h)
 /*c*/		+ Av_t0*Av_t0 *rads*rads
 		);
@@ -171,7 +175,7 @@ get_mono_vals(const length& src_w, const length& src_h,
 
 		B(0) = pos_y / (ki*angs) * t_th_m *
 		(
-/*i*/		+ t_real(2)*dist_hsrc_mono / (src_w*src_w)
+/*i*/		+ two*dist_hsrc_mono / (src_w*src_w)
 /*j*/		+ B_t0 *rads*rads
 		);
 		B(1) = pos_y / (ki*angs) *
@@ -188,34 +192,34 @@ get_mono_vals(const length& src_w, const length& src_h,
 	{
 		const auto Bv_t0 = inv_mono_curvv / (mono_mosaic_v*mono_mosaic_v);
 
-		Bv(0) = pos_z / (ki*angs) * t_real(-1.) *
+		Bv(0) = -pos_z / (ki*angs) *
 		(
 /*r*/		+ dist_mono_sample / (mono_h*mono_h)    // typo in paper?
-/*~s*/		- t_real(0.5)*Bv_t0 *rads*rads / s_th_m
+/*~s*/		- half*Bv_t0 *rads*rads / s_th_m
 /*~t*/		+ Bv_t0 * rads*rads * inv_mono_curvv*dist_mono_sample
 /*~u*/		+ dist_mono_sample / (src_h*src_h)      // typo in paper?
 		);
-		Bv(1) = pos_z / (ki*angs) * t_real(-1.) *
+		Bv(1) = -pos_z / (ki*angs) *
 		(
 /*i*/		+ dist_vsrc_mono / (src_h*src_h)        // typo in paper?
-/*j*/		+ t_real(0.5)*Bv_t0/s_th_m * rads*rads
+/*j*/		+ half*Bv_t0/s_th_m * rads*rads
 		);
 	}
 
 
 	// C scalar: formula 28 in [eck14]
-	t_real C = t_real(0.5) * pos_y*pos_y *
+	t_real C = half * pos_y*pos_y *
 	(
-		t_real(1)/(src_w*src_w) +
-		units::pow<2>(t_real(1)/(mono_w*s_th_m)) +
+		one / (src_w*src_w) +
+		units::pow<2>(one / (mono_w*s_th_m)) +
 		units::pow<2>(inv_mono_curvh/(mono_mosaic * s_th_m)) * rads*rads
 	);
 
 	// Cv scalar: formula 40 in [eck14]
-	t_real Cv = t_real(0.5) * pos_z*pos_z *
+	t_real Cv = half * pos_z*pos_z *
 	(
-		t_real(1)/(src_h*src_h) +
-		t_real(1)/(mono_h*mono_h) +
+		one / (src_h*src_h) +
+		one / (mono_h*mono_h) +
 		units::pow<2>(inv_mono_curvv/mono_mosaic_v) * rads*rads
 	);
 
@@ -229,18 +233,18 @@ get_mono_vals(const length& src_w, const length& src_h,
 	t_real refl = dRefl * std::sqrt(pi / (Av(1, 1)));
 
 
-	if(mono_thick > 0.*angs)
+	if(mono_thick > zero*angs)
 	{
 		t_real c_th_m = units::cos(thetam);
 		t_real thick = mono_thick/angs / s_th_m;
 		t_vec ws = tl::make_vec({ src_w/angs, mono_w/angs, mono_mosaic/rads });
 
 		t_mat matD = ublas::zero_matrix<t_real>(2, 3);
-		matD(0, 0) = 2.*dist_hsrc_mono/angs * t_th_m/ki/angs / ws[0];
+		matD(0, 0) = two*dist_hsrc_mono/angs * t_th_m/ki/angs / ws[0];
 		matD(0, 2) = t_th_m/ki/angs / ws[2];
 		matD(1, 0) = (dist_hsrc_mono/angs - dist_mono_sample/angs) / ki/angs / ws[0];
 		matD(1, 1) = -dist_mono_sample/angs / (ki*angs*s_th_m) / ws[1];
-		matD(1, 2) = (1. - inv_mono_curvh*angs * dist_mono_sample/angs/s_th_m) / ki/angs / ws[2];
+		matD(1, 2) = (one - inv_mono_curvh*angs * dist_mono_sample/angs/s_th_m) / ki/angs / ws[2];
 
 		t_vec vecW = tl::make_vec({ 1./ws[0], 1./s_th_m/ws[1], inv_mono_curvh*angs/s_th_m/ws[2] });
 		t_vec vecV = tl::make_vec({ 2.*s_th_m*c_th_m/ws[0], c_th_m/ws[1], inv_mono_curvh*angs*c_th_m/ws[2] });
@@ -259,7 +263,7 @@ get_mono_vals(const length& src_w, const length& src_h,
 		Avv(0, 3) = Avv(3, 0) = Dv[0];
 		Avv(1, 3) = Avv(3, 1) = Dv[1];
 		Avv(3, 3) = vv;
-		bv[3] = 2. * ublas::inner_prod(vecV, vecW) * pos_y/angs;
+		bv[3] = two * ublas::inner_prod(vecV, vecW) * pos_y/angs;
 
 		A = quadric_proj(Avv, 3);
 		B = quadric_proj(bv, Avv, 3);
@@ -277,9 +281,9 @@ ResoResults calc_eck(const EckParams& eck)
 {
 	// if the user moved the scattering angle to the other
 	// side of the scattering sense indicated by the flag
-	t_real manually_changed_sense = t_real(1);
-	if(eck.twotheta/rads < t_real(0))
-		manually_changed_sense = t_real(-1);
+	t_real manually_changed_sense = one;
+	if(eck.twotheta/rads < zero)
+		manually_changed_sense = -one;
 
 	angle twotheta = eck.twotheta * eck.dsample_sense;
 	angle thetaa = eck.thetaa * eck.dana_sense;
@@ -295,24 +299,24 @@ ResoResults calc_eck(const EckParams& eck)
 	length ana_curvh = eck.ana_curvh, ana_curvv = eck.ana_curvv;
 
 	if(eck.bMonoIsOptimallyCurvedH)
-		mono_curvh = tl::foc_curv(eck.dist_hsrc_mono, eck.dist_mono_sample, units::abs(t_real(2)*thetam), false);
+		mono_curvh = tl::foc_curv(eck.dist_hsrc_mono, eck.dist_mono_sample, units::abs(two*thetam), false);
 	if(eck.bMonoIsOptimallyCurvedV)
-		mono_curvv = tl::foc_curv(eck.dist_vsrc_mono, eck.dist_mono_sample, units::abs(t_real(2)*thetam), true);
+		mono_curvv = tl::foc_curv(eck.dist_vsrc_mono, eck.dist_mono_sample, units::abs(two*thetam), true);
 	if(eck.bAnaIsOptimallyCurvedH)
-		ana_curvh = tl::foc_curv(eck.dist_sample_ana, eck.dist_ana_det, units::abs(t_real(2)*thetaa), false);
+		ana_curvh = tl::foc_curv(eck.dist_sample_ana, eck.dist_ana_det, units::abs(two*thetaa), false);
 	if(eck.bAnaIsOptimallyCurvedV)
-		ana_curvv = tl::foc_curv(eck.dist_sample_ana, eck.dist_ana_det, units::abs(t_real(2)*thetaa), true);
+		ana_curvv = tl::foc_curv(eck.dist_sample_ana, eck.dist_ana_det, units::abs(two*thetaa), true);
 
 	//mono_curvh *= eck.dmono_sense; mono_curvv *= eck.dmono_sense;
 	//ana_curvh *= eck.dana_sense; ana_curvv *= eck.dana_sense;
 
-	inv_length inv_mono_curvh = t_real(0)/angs, inv_mono_curvv = t_real(0)/angs;
-	inv_length inv_ana_curvh = t_real(0)/angs, inv_ana_curvv = t_real(0)/angs;
+	inv_length inv_mono_curvh = zero/angs, inv_mono_curvv = zero/angs;
+	inv_length inv_ana_curvh = zero/angs, inv_ana_curvv = zero/angs;
 
-	if(eck.bMonoIsCurvedH) inv_mono_curvh = t_real(1)/mono_curvh;
-	if(eck.bMonoIsCurvedV) inv_mono_curvv = t_real(1)/mono_curvv;
-	if(eck.bAnaIsCurvedH) inv_ana_curvh = t_real(1)/ana_curvh;
-	if(eck.bAnaIsCurvedV) inv_ana_curvv = t_real(1)/ana_curvv;
+	if(eck.bMonoIsCurvedH) inv_mono_curvh = one/mono_curvh;
+	if(eck.bMonoIsCurvedV) inv_mono_curvv = one/mono_curvv;
+	if(eck.bAnaIsCurvedH) inv_ana_curvh = one/ana_curvh;
+	if(eck.bAnaIsCurvedV) inv_ana_curvv = one/ana_curvv;
 	// --------------------------------------------------------------------
 
 
@@ -359,9 +363,9 @@ ResoResults calc_eck(const EckParams& eck)
 	const auto tupScFact = get_scatter_factors(eck.flags, eck.thetam, eck.ki, eck.thetaa, eck.kf);
 
 	const t_real s_th_m = units::abs(units::sin(thetam));
-	t_real dmono_refl = eck.dmono_refl * pi / (t_real(2.) * s_th_m) * std::get<0>(tupScFact);
+	t_real dmono_refl = eck.dmono_refl * pi / (two * s_th_m) * std::get<0>(tupScFact);
 	const t_real s_th_a = units::abs(units::sin(thetaa));
-	t_real dana_effic = eck.dana_effic * pi / (t_real(2.) * s_th_a) * std::get<1>(tupScFact);
+	t_real dana_effic = eck.dana_effic * pi / (two * s_th_a) * std::get<1>(tupScFact);
 	if(eck.mono_refl_curve)
 		dmono_refl *= (*eck.mono_refl_curve)(eck.ki);
 	if(eck.ana_effic_curve)
@@ -413,7 +417,7 @@ ResoResults calc_eck(const EckParams& eck)
 	length pos_z2 = eck.pos_z;
 
 	// vertical scattering in kf axis, formula from [eck20]
-	bool bKfVertical = (eck.angle_kf/rads > t_real(0));
+	bool bKfVertical = (eck.angle_kf/rads > zero);
 	if(bKfVertical)
 	{
 		// rotation around x
@@ -467,8 +471,8 @@ ResoResults calc_eck(const EckParams& eck)
 
 
 	// equ 4 & equ 53 in [eck14]
-	const t_real dE = (eck.ki*eck.ki - eck.kf*eck.kf) / (t_real(2)*eck.Q*eck.Q);
-	const wavenumber kipara = eck.Q * (t_real(0.5)+dE);
+	const t_real dE = (eck.ki*eck.ki - eck.kf*eck.kf) / (two*eck.Q*eck.Q);
+	const wavenumber kipara = eck.Q * (half+dE);
 	const wavenumber kfpara = eck.Q - kipara;
 	wavenumber kperp = tl::my_units_sqrt<wavenumber>(units::abs(kipara*kipara - eck.ki*eck.ki));
 	kperp *= eck.dsample_sense * manually_changed_sense;
@@ -479,9 +483,9 @@ ResoResults calc_eck(const EckParams& eck)
 	t_mat T = ublas::zero_matrix<t_real>(ECK_NUM_QE, ECK_NUM_KIKF);
 	T(ECK_Q_X, ECK_KI_X) = T(ECK_Q_Y, ECK_KI_Y) = T(ECK_Q_Z, ECK_KI_Z) = +1.;
 	T(ECK_Q_X, ECK_KF_X) = T(ECK_Q_Y, ECK_KF_Y) = T(ECK_Q_Z, ECK_KF_Z) = -1.;
-	T(ECK_OM, ECK_KI_X) = t_real(2)*ksq2E * kipara * angs;
-	T(ECK_OM, ECK_KF_X) = t_real(2)*ksq2E * kfpara * angs;
-	T(ECK_OM, ECK_KI_Y) = t_real(2)*ksq2E * kperp * angs;
+	T(ECK_OM, ECK_KI_X) = two*ksq2E * kipara * angs;
+	T(ECK_OM, ECK_KF_X) = two*ksq2E * kfpara * angs;
+	T(ECK_OM, ECK_KI_Y) = two*ksq2E * kperp * angs;
 	T(ECK_OM, ECK_KF_Y) = t_real(-2)*ksq2E * kperp * angs;
 	T(ECK_K_Y, ECK_KI_Y) = T(ECK_K_Z, ECK_KI_Z) = (0.5 - dE);
 	T(ECK_K_Y, ECK_KF_Y) = T(ECK_K_Z, ECK_KF_Z) = (0.5 + dE);
@@ -519,7 +523,7 @@ ResoResults calc_eck(const EckParams& eck)
 	// integrate last 2 vars -> equs 57 & 58 in [eck14]
 	t_mat U2 = quadric_proj(U1, ECK_K_Z);
 	// careful: factor -0.5*... missing in U matrix compared to normal gaussian!
-	t_mat U = t_real(2) * quadric_proj(U2, ECK_K_Y);
+	t_mat U = two * quadric_proj(U2, ECK_K_Y);
 
 	t_vec V2 = quadric_proj(V1, U1, ECK_K_Z);
 	t_vec V = quadric_proj(V2, U2, ECK_K_Y);
@@ -535,8 +539,8 @@ ResoResults calc_eck(const EckParams& eck)
 	t_real Z = dReflM * dReflA * Z0;
 
 	// these are already implicitly included
-	t_real ki_factor = tl::ana_effic_factor(eck.ki, units::abs(thetam)) * eck.ki*angs / t_real(2);
-	t_real kf_factor = tl::ana_effic_factor(eck.kf, units::abs(thetaa)) * eck.kf*angs / t_real(2);
+	t_real ki_factor = tl::ana_effic_factor(eck.ki, units::abs(thetam)) * eck.ki*angs / two;
+	t_real kf_factor = tl::ana_effic_factor(eck.kf, units::abs(thetaa)) * eck.kf*angs / two;
 	Z /= ki_factor * kf_factor;
 
 	// mono & ana mosaics
@@ -612,7 +616,7 @@ ResoResults calc_eck(const EckParams& eck)
 			fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
 			fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
 			inv_mono_curvh, inv_mono_curvv,
-			angs, 0.*angs,
+			angs, zero*angs,
 			dmono_refl);
 
 		auto tupMonV = get_mono_vals(
@@ -625,7 +629,7 @@ ResoResults calc_eck(const EckParams& eck)
 			fwhm2sig * coll_v_pre_mono, fwhm2sig * eck.coll_v_pre_sample,
 			fwhm2sig * eck.mono_mosaic, fwhm2sig * mono_mosaic_v,
 			inv_mono_curvh, inv_mono_curvv,
-			0.*angs, angs,
+			zero*angs, angs,
 			dmono_refl);
 
 		length monitor_w = eck.monitor_w;
@@ -639,11 +643,11 @@ ResoResults calc_eck(const EckParams& eck)
 			monitor_thick = eck.mono_thick;
 
 		t_mat mon_B = tl::column_matrix<t_mat>({ tl::zero_v<t_vec>(3), std::get<1>(tupMon), std::get<1>(tupMonV) });
-		t_mat mon_C = tl::diag_matrix<t_mat>({ 0., std::get<2>(tupMon), std::get<3>(tupMonV) });
+		t_mat mon_C = tl::diag_matrix<t_mat>({ zero, std::get<2>(tupMon), std::get<3>(tupMonV) });
 
 		t_real mon_shape = eck.bMonitorRect ? 0.5/var_uniform/var_uniform : 0.5/var_circular/var_circular;
 		t_mat mon_dims = tl::diag_matrix<t_mat>({
-			0.5/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
+			half/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
 			mon_shape / (monitor_w*monitor_w /angs/angs),
 			mon_shape / (monitor_h*monitor_h /angs/angs) });
 
@@ -661,7 +665,7 @@ ResoResults calc_eck(const EckParams& eck)
 		res.dR0 /= std::sqrt(6.*6.*6. / pi/pi/pi);
 
 		// convert to pop prefactors for comparison
-		res.dR0 *= 288. * pi / std::pow(angs / cm, 3.);
+		res.dR0 *= 288. * pi / std::pow(angs / cm, t_real(3.));
 
 		//res.dR0 /= dReflM;
 	}

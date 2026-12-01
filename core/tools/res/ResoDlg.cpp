@@ -323,7 +323,7 @@ void ResoDlg::RefreshQEPos()
 		m_simpleparams.twotheta = m_tofparams.twotheta = m_tasparams.twotheta = twotheta;
 		m_simpleparams.angle_ki_Q = m_tofparams.angle_ki_Q = m_tasparams.angle_ki_Q = kiQ;
 		m_simpleparams.angle_kf_Q = m_tofparams.angle_kf_Q = m_tasparams.angle_kf_Q = kfQ;
-		m_tasparams.thetas = 0.*rads;  // TODO
+		m_tasparams.thetas = t_real_reso(0.)*rads;  // TODO
 
 		m_tasparams.thetam = t_real_reso(0.5) * tl::get_mono_twotheta(ki, dMono*angs, true);
 		m_tasparams.thetaa = t_real_reso(0.5) * tl::get_mono_twotheta(kf, dAna*angs, true);
@@ -810,8 +810,8 @@ void ResoDlg::ShowTOFCalcDlg()
  */
 void ResoDlg::ConvertVioExtParams()
 {
-	const auto ki = editKi->text().toDouble() / angs;
-	const auto kf = editKf->text().toDouble() / angs;
+	const auto ki = t_real_reso(editKi->text().toDouble()) / angs;
+	const auto kf = t_real_reso(editKf->text().toDouble()) / angs;
 	const t_real_reso mu = 1e-6;
 	const t_real_reso vi = tl::k2v(ki) * mu*sec / cm;
 	const t_real_reso vf = tl::k2v(kf) * mu*sec / cm;

@@ -60,6 +60,10 @@ static const auto meV = tl::get_one_meV<t_real>();
 static const auto cm = tl::get_one_centimeter<t_real>();
 static const t_real sig2fwhm = tl::get_SIGMA2FWHM<t_real>();
 static const t_real pi = tl::get_pi<t_real>();
+static const t_real zero = t_real(0);
+static const t_real one = t_real(1);
+static const t_real half = t_real(0.5);
+static const t_real two = t_real(2);
 
 
 /**
@@ -141,9 +145,9 @@ ResoResults calc_pop(const PopParams& pop)
 
 	// if the user moved the scattering angle to the other
 	// side of the scattering sense indicated by the flag
-	t_real manually_changed_sense = t_real(1);
-	if(pop.twotheta/rads < t_real(0))
-		manually_changed_sense = t_real(-1);
+	t_real manually_changed_sense = one;
+	if(pop.twotheta/rads < zero)
+		manually_changed_sense = -one;
 
 	// angles
 	angle twotheta = pop.twotheta * pop.dsample_sense;
@@ -151,9 +155,9 @@ ResoResults calc_pop(const PopParams& pop)
 	angle thetam = pop.thetam * pop.dmono_sense;
 	angle ki_Q = pop.angle_ki_Q * pop.dsample_sense * manually_changed_sense;
 	angle kf_Q = pop.angle_kf_Q * pop.dsample_sense * manually_changed_sense;
-	angle Q_vec0 = pop.thetas + ki_Q - pi/t_real(2)*rads;
+	angle Q_vec0 = pop.thetas + ki_Q - pi/two*rads;
 	// angle to rotate Q into the bisector of ki and kf
-	angle Q_bisector = ((pi*rads + kf_Q) + ki_Q)/2.;
+	angle Q_bisector = half * ((pi*rads + kf_Q) + ki_Q);
 	if(pop.dsample_sense * manually_changed_sense > 0.)
 		Q_bisector = Q_bisector - pi*rads;
 	// angle between bisector and vector 0
@@ -225,35 +229,35 @@ ResoResults calc_pop(const PopParams& pop)
 	t_mat G_collis = tl::zero_matrix(POP_NUM_COMPS, POP_NUM_COMPS);
 
 	G_collis(POP_PREMONO_H, POP_PREMONO_H) =
-		t_real(1) / (coll_h_pre_mono*coll_h_pre_mono /rads/rads);
+		one / (coll_h_pre_mono*coll_h_pre_mono /rads/rads);
 	G_collis(POP_PRESAMPLE_H, POP_PRESAMPLE_H) =
-		t_real(1) / (pop.coll_h_pre_sample*pop.coll_h_pre_sample /rads/rads);
+		one / (pop.coll_h_pre_sample*pop.coll_h_pre_sample /rads/rads);
 
 	G_collis(POP_POSTSAMPLE_H, POP_POSTSAMPLE_H) =
-		t_real(1) / (pop.coll_h_post_sample*pop.coll_h_post_sample /rads/rads);
+		one / (pop.coll_h_post_sample*pop.coll_h_post_sample /rads/rads);
 	G_collis(POP_POSTANA_H, POP_POSTANA_H) =
-		t_real(1) / (pop.coll_h_post_ana*pop.coll_h_post_ana /rads/rads);
+		one / (pop.coll_h_post_ana*pop.coll_h_post_ana /rads/rads);
 
 	G_collis(POP_PREMONO_V, POP_PREMONO_V) =
-		t_real(1) / (coll_v_pre_mono*coll_v_pre_mono /rads/rads);
+		one / (coll_v_pre_mono*coll_v_pre_mono /rads/rads);
 	G_collis(POP_PRESAMPLE_V, POP_PRESAMPLE_V) =
-		t_real(1) / (pop.coll_v_pre_sample*pop.coll_v_pre_sample /rads/rads);
+		one / (pop.coll_v_pre_sample*pop.coll_v_pre_sample /rads/rads);
 
 	G_collis(POP_POSTSAMPLE_V, POP_POSTSAMPLE_V) =
-		t_real(1) / (pop.coll_v_post_sample*pop.coll_v_post_sample /rads/rads);
+		one / (pop.coll_v_post_sample*pop.coll_v_post_sample /rads/rads);
 	G_collis(POP_POSTANA_V, POP_POSTANA_V) =
-		t_real(1) / (pop.coll_v_post_ana*pop.coll_v_post_ana /rads/rads);
+		one / (pop.coll_v_post_ana*pop.coll_v_post_ana /rads/rads);
 
 	// crystal mosaic covariance matrix F, [pop75], Appendix 1
 	t_mat F_mosaics = tl::zero_matrix(POP_NUM_COORDS, POP_NUM_COORDS);
 	F_mosaics(POP_MONO_H, POP_MONO_H) =
-		t_real(1)/(pop.mono_mosaic*pop.mono_mosaic /rads/rads);
+		one / (pop.mono_mosaic*pop.mono_mosaic /rads/rads);
 	F_mosaics(POP_MONO_V, POP_MONO_V) =
-		t_real(1)/(mono_mosaic_v*mono_mosaic_v /rads/rads);
+		one / (mono_mosaic_v*mono_mosaic_v /rads/rads);
 	F_mosaics(POP_ANA_H, POP_ANA_H) =
-		t_real(1)/(pop.ana_mosaic*pop.ana_mosaic /rads/rads);
+		one / (pop.ana_mosaic*pop.ana_mosaic /rads/rads);
 	F_mosaics(POP_ANA_V, POP_ANA_V) =
-		t_real(1)/(ana_mosaic_v*ana_mosaic_v /rads/rads);
+		one / (ana_mosaic_v*ana_mosaic_v /rads/rads);
 
 	const t_real s_th_m = units::sin(thetam);
 	const t_real c_th_m = units::cos(thetam);
@@ -261,14 +265,14 @@ ResoResults calc_pop(const PopParams& pop)
 	const t_real c_th_a = units::cos(thetaa);
 	const t_real cot_th_m = c_th_m / s_th_m;
 	const t_real cot_th_a = c_th_a / s_th_a;
-	const t_real s_th_s = units::sin(t_real(0.5)*twotheta);
-	const t_real c_th_s = units::cos(t_real(0.5)*twotheta);
+	const t_real s_th_s = units::sin(half*twotheta);
+	const t_real c_th_s = units::cos(half*twotheta);
 	const t_real sign_z = -1.; // to compare with the calculations by F. Bourdarot -> should cancel out
 
 	// A matrix, [pop75], Appendix 1
 	auto get_div_monosample = [](t_real ki, t_real cot_th_m) -> std::tuple<t_real, t_real>
 	{
-		t_real div_mono = t_real(0.5) * ki * cot_th_m;
+		t_real div_mono = half * ki * cot_th_m;
 		t_real div_sample = t_real(-0.5) * ki * cot_th_m;
 		return std::make_tuple(div_mono, div_sample);
 	};
@@ -338,29 +342,29 @@ ResoResults calc_pop(const PopParams& pop)
 	length ana_curvh = pop.ana_curvh, ana_curvv = pop.ana_curvv;
 
 	if(pop.bMonoIsOptimallyCurvedH)
-		mono_curvh = tl::foc_curv(pop.dist_hsrc_mono, pop.dist_mono_sample, units::abs(t_real(2)*thetam), false);
+		mono_curvh = tl::foc_curv(pop.dist_hsrc_mono, pop.dist_mono_sample, units::abs(two*thetam), false);
 	if(pop.bAnaIsOptimallyCurvedH)
-		ana_curvh = tl::foc_curv(pop.dist_sample_ana, pop.dist_ana_det, units::abs(t_real(2)*thetaa), false);
+		ana_curvh = tl::foc_curv(pop.dist_sample_ana, pop.dist_ana_det, units::abs(two*thetaa), false);
 	if(pop.bMonoIsOptimallyCurvedV)
-		mono_curvv = tl::foc_curv(pop.dist_vsrc_mono, pop.dist_mono_sample, units::abs(t_real(2)*thetam), true);
+		mono_curvv = tl::foc_curv(pop.dist_vsrc_mono, pop.dist_mono_sample, units::abs(two*thetam), true);
 	if(pop.bAnaIsOptimallyCurvedV)
-		ana_curvv = tl::foc_curv(pop.dist_sample_ana, pop.dist_ana_det, units::abs(t_real(2)*thetaa), true);
+		ana_curvv = tl::foc_curv(pop.dist_sample_ana, pop.dist_ana_det, units::abs(two*thetaa), true);
 
 	mono_curvh *= pop.dmono_sense;
 	ana_curvh *= pop.dana_sense;
 	mono_curvv *= pop.dmono_sense;
 	ana_curvv *= pop.dana_sense;
 
-	inv_length inv_mono_curvh = pop.bMonoIsCurvedH ? t_real(1)/mono_curvh : t_real(0)/cm;
-	inv_length inv_ana_curvh = pop.bAnaIsCurvedH ? t_real(1)/ana_curvh : t_real(0)/cm;
-	inv_length inv_mono_curvv = pop.bMonoIsCurvedV ? t_real(1)/mono_curvv : t_real(0)/cm;
-	inv_length inv_ana_curvv = pop.bAnaIsCurvedV ? t_real(1)/ana_curvv : t_real(0)/cm;
+	inv_length inv_mono_curvh = pop.bMonoIsCurvedH ? one/mono_curvh : zero/cm;
+	inv_length inv_ana_curvh = pop.bAnaIsCurvedH ? one/ana_curvh : zero/cm;
+	inv_length inv_mono_curvv = pop.bMonoIsCurvedV ? one/mono_curvv : zero/cm;
+	inv_length inv_ana_curvv = pop.bAnaIsCurvedV ? one/ana_curvv : zero/cm;
 
 	const auto tupScFact = get_scatter_factors(pop.flags, pop.thetam, pop.ki, pop.thetaa, pop.kf);
 
 	// cf. [zhe07], p. 10, equ. 8
-	t_real dmono_refl = pop.dmono_refl * std::get<0>(tupScFact) * pi / (t_real(2.) * s_th_m);
-	t_real dana_effic = pop.dana_effic * std::get<1>(tupScFact) * pi / (t_real(2.) * s_th_a);
+	t_real dmono_refl = pop.dmono_refl * std::get<0>(tupScFact) * pi / (two * s_th_m);
+	t_real dana_effic = pop.dana_effic * std::get<1>(tupScFact) * pi / (two * s_th_a);
 	if(pop.mono_refl_curve)
 		dmono_refl *= (*pop.mono_refl_curve)(pop.ki);
 	if(pop.ana_effic_curve)
@@ -385,19 +389,19 @@ ResoResults calc_pop(const PopParams& pop)
 		// horizontal
 		arr[POP_SRC_Y] = t_real(-0.5) / dist_hsrc_mono * cm;
 
-		arr[POP_MONO_X] = c_th_m * (t_real(0.5) / dist_mono_sample * cm
-			- t_real(0.5) / dist_hsrc_mono * cm),
-		arr[POP_MONO_Y] = s_th_m * (t_real(0.5) / dist_hsrc_mono * cm
-			+ t_real(0.5) / dist_mono_sample * cm)
+		arr[POP_MONO_X] = c_th_m * (half / dist_mono_sample * cm
+			- half / dist_hsrc_mono * cm),
+		arr[POP_MONO_Y] = s_th_m * (half / dist_hsrc_mono * cm
+			+ half / dist_mono_sample * cm)
 			- inv_curvh * cm;
 
-		arr[POP_SAMPLE_X] = t_real(0.5) * s_th_s / dist_mono_sample * cm;
-		arr[POP_SAMPLE_Y] = t_real(0.5) * c_th_s / dist_mono_sample * cm;
+		arr[POP_SAMPLE_X] = half * s_th_s / dist_mono_sample * cm;
+		arr[POP_SAMPLE_Y] = half * c_th_s / dist_mono_sample * cm;
 
 		// vertical
 		arr[POP_SRC_Z] = t_real(-0.5) / (dist_vsrc_mono/cm * s_th_m);
-		arr[POP_MONO_Z] = ( + t_real(0.5) / dist_vsrc_mono * cm
-			+ t_real(0.5) / dist_mono_sample * cm ) / s_th_m
+		arr[POP_MONO_Z] = ( + half / dist_vsrc_mono * cm
+			+ half / dist_mono_sample * cm ) / s_th_m
 			- inv_curvv * cm;
 		arr[POP_SAMPLE_Z] = t_real(-0.5) / (dist_mono_sample/cm * s_th_m);
 		return arr;
@@ -440,7 +444,7 @@ ResoResults calc_pop(const PopParams& pop)
 		std::array<t_real, 11> arr;
 
 		// POP_PREMONO_H
-		arr[0] = t_real(-1) / dist_hsrc_mono * cm;   // POP_SRC_Y
+		arr[0] = -one / dist_hsrc_mono * cm;   // POP_SRC_Y
 		arr[1] = -c_th_m / dist_hsrc_mono * cm;      // POP_MONO_X
 		arr[2] = s_th_m / dist_hsrc_mono * cm;       // POP_MONO_Y
 
@@ -451,12 +455,12 @@ ResoResults calc_pop(const PopParams& pop)
 		arr[6] = c_th_s / dist_mono_sample * cm;     // POP_SAMPLE_Y
 
 		// POP_PREMONO_V
-		arr[7] = t_real(-1) / dist_vsrc_mono * cm;   // POP_SRC_Z
-		arr[8] = t_real(1) / dist_vsrc_mono * cm;    // POP_MONO_Z
+		arr[7] = -one / dist_vsrc_mono * cm;   // POP_SRC_Z
+		arr[8] = one / dist_vsrc_mono * cm;    // POP_MONO_Z
 
 		// POP_PRESAMPLE_V
-		arr[9] = t_real(-1) / dist_mono_sample * cm; // POP_MONO_Z
-		arr[10] = t_real(1) / dist_mono_sample * cm; // POP_SAMPLE_Z
+		arr[9] = -one / dist_mono_sample * cm; // POP_MONO_Z
+		arr[10] = one / dist_mono_sample * cm; // POP_SAMPLE_Z
 
 		return arr;
 	};
@@ -723,9 +727,9 @@ ResoResults calc_pop(const PopParams& pop)
 	}
 
 	if(pop.flags & CALC_MON)
-		res.dR0 /= std::pow(sig2fwhm, 2.);
+		res.dR0 /= std::pow(sig2fwhm, two);
 	else
-		res.dR0 /= std::pow(sig2fwhm, 4.);
+		res.dR0 /= std::pow(sig2fwhm, t_real(4.));
 	*/
 
 	// general calculation from [zhe07], p. 10, equ. 8
@@ -769,9 +773,9 @@ ResoResults calc_pop(const PopParams& pop)
 	}
 
 	if(pop.flags & CALC_MON)
-		res.dR0 /= std::pow(sig2fwhm, 3.);
+		res.dR0 /= std::pow(sig2fwhm, t_real(3.));
 	else
-		res.dR0 /= std::pow(sig2fwhm, 9.);
+		res.dR0 /= std::pow(sig2fwhm, t_real(9.));
 
 	res.dR0 = std::abs(res.dR0);
 
@@ -780,7 +784,7 @@ ResoResults calc_pop(const PopParams& pop)
 		// normalise R0 to sample volume
 		volume V_sample = pop.bSampleCub
 			? pop.sample_w_perpq * pop.sample_w_q * pop.sample_h
-			: pi * 0.5*pop.sample_w_perpq * 0.5*pop.sample_w_q * pop.sample_h;
+			: pi * half*pop.sample_w_perpq * half*pop.sample_w_q * pop.sample_h;
 		res.dR0 /= V_sample / units::pow<3>(cm /*angs*/);
 	}
 

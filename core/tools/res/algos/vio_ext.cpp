@@ -292,7 +292,7 @@ ResoResults calc_vio_ext(const VioExtParams& params)
 	// [mec25], l. 48ff
 	// --------------------------------------------------------------------------------
 	// sample
-	t_real sample_rad = params.sample_width / 2. / angs;
+	t_real sample_rad = t_real(0.5) * params.sample_width / angs;
 	t_real sample_height = params.sample_height / angs;
 
 	// pulse-shaping chopper
@@ -326,8 +326,8 @@ ResoResults calc_vio_ext(const VioExtParams& params)
 
 	// scattering length density, Nb, of nickel and critical angle, see: J. Phys.: Conf. Ser. 528 012005 (2014)
 	const t_real Nb = 9.41e-4; 
-	const t_real tanthetacrit = std::tan(M*std::asin((2.*pi/ki/angs)/10.*std::sqrt(Nb/pi)));
-	const t_real tanthetacrit2 = std::pow(tanthetacrit, 2.);
+	const t_real tanthetacrit = std::tan(M*std::asin((t_real(2.)*pi/ki/angs)/t_real(10.)*std::sqrt(Nb/pi)));
+	const t_real tanthetacrit2 = std::pow(tanthetacrit, t_real(2.));
 	const t_real Hcrit = endguide_zheight - dist_endguide_sample*tanthetacrit;
 	const t_real Hmax = endguide_zheight + dist_endguide_sample*tanthetacrit;
 
