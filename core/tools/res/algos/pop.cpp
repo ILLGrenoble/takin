@@ -208,6 +208,12 @@ ResoResults calc_pop(const PopParams& pop)
 		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(-bisector_to_thetas/rads);
 		sample_dims = tl::transform<t_mat>(sample_dims, sample_rot, true);
 	}
+	else
+	{
+		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(
+			std::atan2(units::sin(ki_Q) + units::sin(kf_Q), units::cos(ki_Q) + units::cos(kf_Q)));
+		sample_dims = tl::transform<t_mat>(sample_dims, sample_rot, true);
+	}
 
 	//std::cout << "bisector to thetas: " << bisector_to_thetas/rads/M_PI*180. << std::endl;
 	//std::cout << "sample dims: " << sample_dims << std::endl;
@@ -316,7 +322,7 @@ ResoResults calc_pop(const PopParams& pop)
 	SI_geo *= sig2fwhm*sig2fwhm;  // convert gaussian variance to gaussian fwhm
 
 	t_mat S_geo;
-	if(!tl::inverse_diag(SI_geo, S_geo))
+	if(!tl::inverse(SI_geo, S_geo))
 	{
 		res.bOk = false;
 		res.strErr = "S matrix cannot be inverted.";
