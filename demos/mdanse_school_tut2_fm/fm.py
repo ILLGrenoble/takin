@@ -1,9 +1,10 @@
 #
-# Testing the lswt algorithm (https://arxiv.org/abs/1402.6069) directly for comparison,
-# 1d ferromagnetic chain
+# testing the lswt algorithm (https://arxiv.org/abs/1402.6069) directly for comparison for a 1d ferromagnetic chain
 # @authors : Tobias Weber <tweber@ill.fr> & Victor Mecoli <mecoli@ill.fr>
 # @date 31-oct-2024
 # @license GPLv3, see 'LICENSE' file
+#
+# this file is based on: https://github.com/ILLGrenoble/takin-pytools/blob/main/spinwaves/lswt.py
 #
 
 import numpy as np
