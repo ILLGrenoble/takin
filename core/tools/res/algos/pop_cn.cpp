@@ -1,10 +1,10 @@
 /**
  * popovici calculation of the cooper-nathans resolution
- * @author Tobias Weber <tobias.weber@tum.de>
- * @date jun-2022
+ * @author Tobias Weber <tweber@ill.fr>
+ * @date 2022 - 2026
  * @license GPLv2
  *
- * @desc This is a reimplementation in C++ of the file rc_popma.m of the
+ * @desc This originally started as a reimplementation in C++ of the file rc_popma.m of the
  *		rescal5 package by Zinkin, McMorrow, Tennant, Farhi, and Wildes (ca. 1995-2007):
  *		http://www.ill.eu/en/instruments-support/computing-for-science/cs-software/all-software/matlab-ill/rescal-for-matlab/
  * @desc see: - [pop75] M. Popovici, Acta Cryst. A 31, 507 (1975), doi: 10.1107/S0567739475001088
