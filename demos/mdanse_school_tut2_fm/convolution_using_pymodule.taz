@@ -9,6 +9,7 @@
 		<monitor/>
 		<normalise>1</normalise>
 		<recycle_neutrons>1</recycle_neutrons>
+		<rel_paths>1</rel_paths>
 		<scanaxis>4</scanaxis>
 		<scanaxis2>0</scanaxis2>
 		<strategy>1</strategy>
@@ -19,20 +20,20 @@
 		<doi>https://dx.doi.org/10.5281/zenodo.4117437</doi>
 		<info>Created with Takin/Convo.</info>
 		<module>takin/convo</module>
-		<timestamp>1730395377.445254</timestamp>
+		<timestamp>1796218371.265937</timestamp>
 		<url>https://github.com/ILLGrenoble/takin</url>
-		<user>t_weber</user>
-		<version>2.8.0</version>
+		<user>tw</user>
+		<version>2.11</version>
 	</meta>
 	<monteconvo>
 		<E_from>-1.000000e+01</E_from>
 		<E_to>1.000000e+01</E_to>
 		<E_to_2>-3.000000e-01</E_to_2>
 		<S_offs>1e-3</S_offs>
-		<S_scale>30</S_scale>
+		<S_scale>0.2</S_scale>
 		<S_slope>0</S_slope>
 		<algo>pop</algo>
-		<algo_idx>2</algo_idx>
+		<algo_idx>3</algo_idx>
 		<allow_scan_merging>0</allow_scan_merging>
 		<ana_foc>1</ana_foc>
 		<autosave/>
