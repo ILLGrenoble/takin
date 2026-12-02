@@ -156,15 +156,9 @@ ResoResults calc_pop(const PopParams& pop)
 	angle ki_Q = pop.angle_ki_Q * pop.dsample_sense * manually_changed_sense;
 	angle kf_Q = pop.angle_kf_Q * pop.dsample_sense * manually_changed_sense;
 	angle Q_vec0 = pop.thetas + ki_Q - pi/two*rads;
-	// angle to rotate Q into the bisector of ki and kf
-	angle Q_bisector = half * ((pi*rads + kf_Q) + ki_Q);
-	if(pop.dsample_sense * manually_changed_sense > 0.)
-		Q_bisector = Q_bisector - pi*rads;
-	// angle between bisector and vector 0
-	//angle bisec_vec0 = -Q_vec0 + Q_bisector;
-	//angle bisect_ki = ki_Q + Q_bisector;
-	//angle bisector_to_thetas = (pop.thetas - pi/2.*rads) + bisect_ki;
-	angle bisector_to_thetas = Q_vec0 + Q_bisector;
+	angle sample_rot_z = std::atan2(
+		units::sin(ki_Q) + units::sin(kf_Q),
+		units::cos(ki_Q) + units::cos(kf_Q)) * rads;
 
 	// B matrix, [pop75], Appendix 1 -> U matrix in CN
 	t_mat B_trafo_QE = get_trafo_dkidkf_dQdE(ki_Q, kf_Q, pop.ki, pop.kf);
@@ -209,13 +203,12 @@ ResoResults calc_pop(const PopParams& pop)
 	{
 		//t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>((-Q_vec0 + Q_bisector)/rads);
 		// sample rotation in the bisector system
-		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(-bisector_to_thetas/rads);
+		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(sample_rot_z/rads - Q_vec0/rads);
 		sample_dims = tl::transform<t_mat>(sample_dims, sample_rot, true);
 	}
 	else
 	{
-		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(
-			std::atan2(units::sin(ki_Q) + units::sin(kf_Q), units::cos(ki_Q) + units::cos(kf_Q)));
+		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(sample_rot_z/rads);
 		sample_dims = tl::transform<t_mat>(sample_dims, sample_rot, true);
 	}
 
