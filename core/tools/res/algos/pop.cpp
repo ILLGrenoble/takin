@@ -734,6 +734,7 @@ ResoResults calc_pop(const PopParams& pop)
 
 	// general calculation from [zhe07], p. 10, equ. 8
 	res.dR0 *= std::sqrt(std::abs(dDetF / tl::determinant(H_G_div)));
+	// illuminated volume
 	res.dR0 *= std::sqrt(std::abs(tl::determinant(H_div) / tl::determinant(K_geo)));
 	res.dR0 /= pop.mono_thick * pop.ana_thick / cm/cm / std::abs(s_th_m * s_th_a)
 		* pop.dist_hsrc_mono * pop.dist_vsrc_mono / cm/cm
@@ -763,6 +764,7 @@ ResoResults calc_pop(const PopParams& pop)
 
 		// mono part, [zhe07], p. 10, equ. 10
 		res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(HG_mono_div)));
+		// illuminated volume
 		res.dR0 *= std::sqrt(std::abs(tl::determinant(Hi_mono_div) / tl::determinant(Ki_mono_geo)));
 
 		// removes all monochromator intensity factors
@@ -770,12 +772,12 @@ ResoResults calc_pop(const PopParams& pop)
 			/ pop.mono_thick * cm
 			/ pop.dist_hsrc_mono / pop.dist_vsrc_mono * cm*cm
 			/ dist_mono_monitor / dist_mono_monitor * cm*cm;
-	}
-
-	if(pop.flags & CALC_MON)
 		res.dR0 /= std::pow(sig2fwhm, t_real(3.));
+	}
 	else
+	{
 		res.dR0 /= std::pow(sig2fwhm, t_real(9.));
+	}
 
 	res.dR0 = std::abs(res.dR0);
 

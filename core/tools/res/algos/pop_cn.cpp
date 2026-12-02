@@ -58,6 +58,9 @@ static const auto rads = tl::get_one_radian<t_real>();
 static const auto meV = tl::get_one_meV<t_real>();
 static const auto cm = tl::get_one_centimeter<t_real>();
 static const t_real sig2fwhm = tl::get_SIGMA2FWHM<t_real>();
+static const t_real one = t_real(1);
+static const t_real pi = tl::get_pi<t_real>();
+static const t_real twopi = t_real(2) * tl::get_pi<t_real>();
 
 
 enum PopCoordIdx : std::size_t
@@ -101,9 +104,9 @@ ResoResults calc_pop_cn(const CNParams& pop)
 
 	// if the user moved the scattering angle to the other
 	// side of the scattering sense indicated by the flag
-	t_real manually_changed_sense = t_real(1);
+	t_real manually_changed_sense = one;
 	if(pop.twotheta/rads < t_real(0))
-		manually_changed_sense = t_real(-1);
+		manually_changed_sense = -one;
 
 	angle thetaa = pop.thetaa * pop.dana_sense;
 	angle thetam = pop.thetam * pop.dmono_sense;
@@ -154,35 +157,35 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	t_mat G_collis = tl::zero_matrix(POP_NUM_COMPS, POP_NUM_COMPS);
 
 	G_collis(POP_PREMONO_H, POP_PREMONO_H) =
-		t_real(1) / (coll_h_pre_mono*coll_h_pre_mono /rads/rads);
+		one / (coll_h_pre_mono*coll_h_pre_mono /rads/rads);
 	G_collis(POP_PRESAMPLE_H, POP_PRESAMPLE_H) =
-		t_real(1) / (pop.coll_h_pre_sample*pop.coll_h_pre_sample /rads/rads);
+		one / (pop.coll_h_pre_sample*pop.coll_h_pre_sample /rads/rads);
 
 	G_collis(POP_POSTSAMPLE_H, POP_POSTSAMPLE_H) =
-		t_real(1) / (pop.coll_h_post_sample*pop.coll_h_post_sample /rads/rads);
+		one / (pop.coll_h_post_sample*pop.coll_h_post_sample /rads/rads);
 	G_collis(POP_POSTANA_H, POP_POSTANA_H) =
-		t_real(1) / (pop.coll_h_post_ana*pop.coll_h_post_ana /rads/rads);
+		one / (pop.coll_h_post_ana*pop.coll_h_post_ana /rads/rads);
 
 	G_collis(POP_PREMONO_V, POP_PREMONO_V) =
-		t_real(1) / (coll_v_pre_mono*coll_v_pre_mono /rads/rads);
+		one / (coll_v_pre_mono*coll_v_pre_mono /rads/rads);
 	G_collis(POP_PRESAMPLE_V, POP_PRESAMPLE_V) =
-		t_real(1) / (pop.coll_v_pre_sample*pop.coll_v_pre_sample /rads/rads);
+		one / (pop.coll_v_pre_sample*pop.coll_v_pre_sample /rads/rads);
 
 	G_collis(POP_POSTSAMPLE_V, POP_POSTSAMPLE_V) =
-		t_real(1) / (pop.coll_v_post_sample*pop.coll_v_post_sample /rads/rads);
+		one / (pop.coll_v_post_sample*pop.coll_v_post_sample /rads/rads);
 	G_collis(POP_POSTANA_V, POP_POSTANA_V) =
-		t_real(1) / (pop.coll_v_post_ana*pop.coll_v_post_ana /rads/rads);
+		one / (pop.coll_v_post_ana*pop.coll_v_post_ana /rads/rads);
 
 	// crystal mosaic covariance matrix F, [pop75], Appendix 1
 	t_mat F_mosaics = tl::zero_matrix(POP_NUM_COORDS, POP_NUM_COORDS);
 	F_mosaics(POP_MONO_H, POP_MONO_H) =
-		t_real(1) / (pop.mono_mosaic*pop.mono_mosaic /rads/rads);
+		one / (pop.mono_mosaic*pop.mono_mosaic /rads/rads);
 	F_mosaics(POP_MONO_V, POP_MONO_V) =
-		t_real(1) / (mono_mosaic_v*mono_mosaic_v /rads/rads);
+		one / (mono_mosaic_v*mono_mosaic_v /rads/rads);
 	F_mosaics(POP_ANA_H, POP_ANA_H) =
-		t_real(1) / (pop.ana_mosaic*pop.ana_mosaic /rads/rads);
+		one / (pop.ana_mosaic*pop.ana_mosaic /rads/rads);
 	F_mosaics(POP_ANA_V, POP_ANA_V) =
-		t_real(1) / (ana_mosaic_v*ana_mosaic_v /rads/rads);
+		one / (ana_mosaic_v*ana_mosaic_v /rads/rads);
 
 	const t_real s_th_m = units::sin(thetam);
 	const t_real c_th_m = units::cos(thetam);
@@ -314,15 +317,17 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	// --------------------------------------------------------------------
 
 
-	const t_real pi = tl::get_pi<t_real>();
+	const t_real var_uniform = t_real(1. / 12.);
 
 	// R0 calculation methods
 	// cancels out in [pop75] equ. 5 and equ. 9
 	//t_real dDetG = tl::determinant(G_collis);
 	// [pop75], equ. 9 and equ. 5 (and [zhe07], equ. 7)
-	res.dR0 *= t_real((2.*pi)*(2.*pi)*(2.*pi)*(2.*pi));
+	res.dR0 *= twopi*twopi*twopi*twopi;
 	res.dR0 *= std::sqrt(std::abs(tl::determinant(F_mosaics) / tl::determinant(H)));
-	res.dR0 /= t_real(8.*pi*8.*pi) * s_th_m * s_th_a;
+	res.dR0 /= t_real(16)*twopi*twopi * s_th_m * s_th_a;
+	res.dR0 *= std::pow(var_uniform, t_real(5./2.));
+	res.dR0 /= std::pow(sig2fwhm, t_real(4.));
 
 	if(pop.flags & CALC_MON)
 	{
@@ -332,12 +337,9 @@ ResoResults calc_pop_cn(const CNParams& pop)
 		// [zhe07], equ. 9
 		res.dR0 /= std::sqrt(std::abs(tl::determinant(F_mono_mosaics) / tl::determinant(H_mono)));
 		res.dR0 *= t_real(2.)/pi * s_th_m / dmono_refl;
+		res.dR0 /= var_uniform*var_uniform;
+		res.dR0 *= std::pow(sig2fwhm, t_real(2.));
 	}
-
-	if(pop.flags & CALC_MON)
-		res.dR0 /= std::pow(sig2fwhm, t_real(2.));
-	else
-		res.dR0 /= std::pow(sig2fwhm, t_real(4.));
 
 	res.dR0 = std::abs(res.dR0);
 
@@ -347,7 +349,7 @@ ResoResults calc_pop_cn(const CNParams& pop)
 		// (defining the resolution volume) these give the same correction as in [mit84] equ. A.57
 		// NOTE: these factors are not needed if the normalisation of the 4d gaussian distribution
 		// is already taken care of in the MC step by the employed std::normal_distribution function
-		// res.dR0 *= std::sqrt(std::abs(tl::determinant(res.reso))) / (2.*pi*2.*pi);
+		// res.dR0 *= std::sqrt(std::abs(tl::determinant(res.reso))) / (twopi*twopi);
 		// except for the (unimportant) prefactors this is the same as dividing by the resolution volume
 		res.dR0 /= res.dResVol * t_real(8.);
 	}

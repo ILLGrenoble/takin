@@ -695,11 +695,9 @@ ResoResults calc_eck_ext(const EckParams& eck)
 
 	// prefactor and volume
 	res.dResVol = tl::get_ellipsoid_volume(res.reso);
-	bool use_monitor = (eck.flags & CALC_MON) != 0;
-
 	res.dR0 = Z;
 
-	if(use_monitor)  // as in eck.cpp
+	if((eck.flags & CALC_MON) != 0)  // as in eck.cpp
 	{
 		length dist_mono_monitor = eck.dist_mono_monitor;
 		if(tl::float_equal<t_real>(dist_mono_monitor / cm, 0.))

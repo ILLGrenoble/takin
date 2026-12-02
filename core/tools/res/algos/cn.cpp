@@ -63,7 +63,9 @@ static const auto meV = tl::get_one_meV<t_real>();
 static const auto sec = tl::get_one_second<t_real>();
 static const auto mn = tl::get_m_n<t_real>();
 static const auto hbar = tl::get_hbar<t_real>();
-static const t_real pi = tl::get_pi<t_real>();
+static const t_real one = t_real(1);
+static const t_real two = t_real(2);
+static const t_real twopi = two * tl::get_pi<t_real>();
 static const t_real sig2fwhm = tl::get_SIGMA2FWHM<t_real>();
 
 
@@ -82,15 +84,15 @@ t_real chess_R0(bool norm_to_ki_vol,
 	auto R0_P = [](angle theta, angle coll, angle mosaic) -> t_real
 	{
 		t_real tS = units::sin(theta);
-		return std::sqrt(t_real(2)*pi) / rads *
-			tl::my_units_sqrt<angle>(t_real(1) / (
-				t_real(1)/(coll*coll) + t_real(1)/(t_real(4)*mosaic*mosaic*tS*tS)));
+		return std::sqrt(twopi) / rads *
+			tl::my_units_sqrt<angle>(one / (
+				one/(coll*coll) + one/(t_real(4)*mosaic*mosaic*tS*tS)));
 	};
 
 	auto R0_N = [](angle theta, angle mosaic, t_real refl) -> t_real
 	{
 		t_real tS = units::sin(theta);
-		return (refl / (t_real(2)*mosaic * tS)) / std::sqrt(t_real(2)*pi) * rads;
+		return (refl / (two*mosaic * tS)) / std::sqrt(twopi) * rads;
 	};
 
 	t_real s_tt = units::sin(twotheta_s);
@@ -109,7 +111,7 @@ t_real chess_R0(bool norm_to_ki_vol,
 		+ M(4,4)*V(4,4)*V(4,4)    + M(0,0)*V(0,4)*V(0,4)
 		+ M(0,1)*V(0,4)*V(1,4)*2. + M(3,4)*V(4,4)*V(3,4)*2.);
 	// TODO: R0z
-	R0 *= t_real(2)*pi;
+	R0 *= twopi;
 
 	return R0;
 }
@@ -129,9 +131,9 @@ ResoResults calc_cn(const CNParams& cn)
 
 	// if the user moved the scattering angle to the other
 	// side of the scattering sense indicated by the flag
-	t_real manually_changed_sense = t_real(1);
+	t_real manually_changed_sense = one;
 	if(cn.twotheta/rads < t_real(0))
-		manually_changed_sense = t_real(-1);
+		manually_changed_sense = -one;
 
 	angle thetaa = cn.thetaa * cn.dana_sense;
 	angle thetam = cn.thetam * cn.dmono_sense;
@@ -207,12 +209,12 @@ ResoResults calc_cn(const CNParams& cn)
 		t_real s_th = units::sin(theta);
 
 		// vertical part, [mit84], equ. A.9 & A.13
-		t_real dVert = t_real(1)/(k*k * angs*angs) * rads*rads *
+		t_real dVert = one/(k*k * angs*angs) * rads*rads *
 		(
-			t_real(1) / (coll2_v * coll2_v) +
-			t_real(1) / (
-				(t_real(2)*s_th * mosaic_v) *
-				(t_real(2)*s_th * mosaic_v) +
+			one / (coll2_v * coll2_v) +
+			one / (
+				(two*s_th * mosaic_v) *
+				(two*s_th * mosaic_v) +
 				coll1_v * coll1_v)
 		);
 
@@ -291,38 +293,42 @@ ResoResults calc_cn(const CNParams& cn)
 	if(!use_monitor)
 		res.dR0 *= dmono_refl;
 
-	t_real s_th_m = units::sin(thetam);
-	t_real s_th_a = units::sin(thetaa);
-	t_real t_th_m = units::tan(thetam);
 
-	if(use_monitor)
+	const t_real s_th_m = units::sin(thetam);
+	const t_real s_th_a = units::sin(thetaa);
+	const t_real t_th_m = units::tan(thetam);
+	const t_real t_th_a = units::tan(thetaa);
+	const t_real var_uniform = t_real(1. / 12.);
+
+
+	/*if(use_monitor)
 	{
 		// [mit84], equ. B.10/B.11 (similar to equ. B.13 with coll. idx 5 -> idx 1) and equ. B.3
 		res.dR0 *=
-			  t_real(1)/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), t_real(2)))
-			* t_real(1)/std::sqrt(M(2, 2) + M(5, 5))
-			* t_real(1)/std::sqrt(t_real(1) + std::pow(t_real(2)*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, t_real(2)))
+			  one/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), two))
+			* one/std::sqrt(M(2, 2) + M(5, 5))
+			* one/std::sqrt(one + std::pow(two*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, two))
 			* rads * units::sqrt(
-				  t_real(1)/(cn.coll_v_pre_sample*cn.coll_v_pre_sample)
-				+ t_real(1)/(cn.coll_v_pre_mono*cn.coll_v_pre_mono + t_real(4)*s_th_m*s_th_m*mono_mosaic_v*mono_mosaic_v))
+				  one/(cn.coll_v_pre_sample*cn.coll_v_pre_sample)
+				+ one/(cn.coll_v_pre_mono*cn.coll_v_pre_mono + t_real(4)*s_th_m*s_th_m*mono_mosaic_v*mono_mosaic_v))
 			* rads*rads * units::sqrt(
-				  t_real(1)/(cn.coll_h_pre_mono*cn.coll_h_pre_mono*cn.coll_h_pre_sample*cn.coll_h_pre_sample)
-				+ t_real(1)/(t_real(4)*cn.coll_h_pre_mono*cn.coll_h_pre_mono*cn.mono_mosaic*cn.mono_mosaic)
-				+ t_real(1)/(t_real(4)*cn.coll_h_pre_sample*cn.coll_h_pre_sample*cn.mono_mosaic*cn.mono_mosaic));
+				  one/(cn.coll_h_pre_mono*cn.coll_h_pre_mono*cn.coll_h_pre_sample*cn.coll_h_pre_sample)
+				+ one/(t_real(4)*cn.coll_h_pre_mono*cn.coll_h_pre_mono*cn.mono_mosaic*cn.mono_mosaic)
+				+ one/(t_real(4)*cn.coll_h_pre_sample*cn.coll_h_pre_sample*cn.mono_mosaic*cn.mono_mosaic));
 		res.dR0 /= cn.ki*cn.ki*cn.ki*cn.ki * angs*angs*angs*angs * t_th_m;
-		//res.dR0 *= hbar/mn /angs/angs*sec / std::sqrt(2.*pi);
+		//res.dR0 *= hbar/mn /angs/angs*sec / std::sqrt(twopi);
 	}
 	else
 	{
 		// [mit84], equ. B.10
 		res.dR0 *=
-			  t_real(1)/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), 2.))
-			* t_real(1)/std::sqrt(M(2, 2) + M(5, 5))
-			* t_real(1)/std::sqrt(t_real(1) + std::pow(t_real(2)*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, t_real(2)))
-			* t_real(1)/std::sqrt(t_real(1) + std::pow(t_real(2)*s_th_m*mono_mosaic_v/cn.coll_v_pre_mono, t_real(2)));
+			  one/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), 2.))
+			* one/std::sqrt(M(2, 2) + M(5, 5))
+			* one/std::sqrt(one + std::pow(two*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, two))
+			* one/std::sqrt(one + std::pow(two*s_th_m*mono_mosaic_v/cn.coll_v_pre_mono, two));
 		res.dR0 /= cn.ki*cn.ki*cn.ki * angs*angs*angs;
-		//res.dR0 *= 2.*pi*hbar/mn /angs/angs*sec;
-	}
+		//res.dR0 *= twopi*hbar/mn /angs/angs*sec;
+	}*/
 
 	/*res.dR0 *= chess_R0(use_monitor,
 		cn.ki, cn.kf, M, V_inv_trafo_QE,
@@ -331,10 +337,36 @@ ResoResults calc_cn(const CNParams& cn)
 		cn.coll_v_pre_mono, cn.coll_v_post_ana,
 		dmono_refl, dana_effic);*/
 
+
+	t_real mono_r0 = twopi * t_th_m / cn.mono_mosaic * rads
+			/ std::sqrt(std::abs(tl::determinant(matMono)))
+			/ std::pow(cn.ki*angs, t_real(3))
+			/ std::sqrt(one + t_real(4)
+					* s_th_m * mono_mosaic_v / cn.coll_v_pre_mono
+					* s_th_m * mono_mosaic_v / cn.coll_v_pre_mono);
+	t_real ana_r0 = twopi * t_th_a / cn.ana_mosaic * rads
+			/ std::sqrt(std::abs(tl::determinant(matAna)))
+			/ std::pow(cn.kf*angs, t_real(3))
+			/ std::sqrt(one + t_real(4)
+					* s_th_a * ana_mosaic_v / cn.coll_v_post_ana
+					* s_th_a * ana_mosaic_v / cn.coll_v_post_ana);
+
+	res.dR0 *= mono_r0 * ana_r0;
+	res.dR0 *= std::pow(var_uniform, t_real(5./2.));
+	res.dR0 /= std::pow(sig2fwhm, t_real(4.));
+
+	if(use_monitor)
+	{
+		res.dR0 /= mono_r0;
+		res.dR0 /= var_uniform*var_uniform;
+		res.dR0 *= std::pow(sig2fwhm, t_real(2.));
+	}
+
 	if(cn.flags & NORM_TO_RESVOL)
 		res.dR0 /= res.dResVol * t_real(8.);
 
 	res.dR0 = std::abs(res.dR0);
+
 
 	// Bragg widths
 	const std::vector<t_real> vecFwhms = calc_bragg_fwhms(res.reso);

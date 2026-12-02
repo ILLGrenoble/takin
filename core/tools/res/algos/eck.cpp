@@ -589,7 +589,7 @@ ResoResults calc_eck(const EckParams& eck)
 
 	// prefactor and volume
 	res.dResVol = tl::get_ellipsoid_volume(res.reso);
-	bool use_monitor = (eck.flags & CALC_MON) != 0;
+	res.dR0 = Z;
 
 	/*
 	// alternate R0 normalisation factor, see [mit84], equ. A.57
@@ -598,9 +598,7 @@ ResoResults calc_eck(const EckParams& eck)
 		res.dResVol, false);
 	*/
 
-	res.dR0 = Z;
-
-	if(use_monitor)
+	if((eck.flags & CALC_MON) != 0)
 	{
 		length dist_mono_monitor = eck.dist_mono_monitor;
 		if(tl::float_equal<t_real>(dist_mono_monitor / cm, 0.))
