@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<taz>
+	<convofit>
+		<counter/>
+		<field_override/>
+		<flip_coords>0</flip_coords>
+		<max_calls>250</max_calls>
+		<minimiser>0</minimiser>
+		<monitor/>
+		<normalise>1</normalise>
+		<recycle_neutrons>1</recycle_neutrons>
+		<rel_paths>1</rel_paths>
+		<scanaxis>4</scanaxis>
+		<scanaxis2>0</scanaxis2>
+		<strategy>1</strategy>
+		<temp_override/>
+		<tolerance>2.500000e+01</tolerance>
+	</convofit>
+	<meta>
+		<doi>https://dx.doi.org/10.5281/zenodo.4117437</doi>
+		<info>Created with Takin/Convo.</info>
+		<module>takin/convo</module>
+		<timestamp>1796216875.217253</timestamp>
+		<url>https://github.com/ILLGrenoble/takin</url>
+		<user>tweber</user>
+		<version>2.11</version>
+	</meta>
+	<monteconvo>
+		<E_from>2.498850e+01</E_from>
+		<E_to>3.950310e+01</E_to>
+		<E_to_2>1.000000e+01</E_to_2>
+		<S_offs>0.017</S_offs>
+		<S_scale>1.1e-2</S_scale>
+		<S_slope>-2.8e-2</S_slope>
+		<algo>pop</algo>
+		<algo_idx>3</algo_idx>
+		<allow_scan_merging>0</allow_scan_merging>
+		<ana_foc>0</ana_foc>
+		<autosave/>
+		<crys/>
+		<eps_plane_dist>0.0005</eps_plane_dist>
+		<eps_rlu>0.001</eps_rlu>
+		<filter_col/>
+		<filter_val/>
+		<fixedk>1</fixedk>
+		<h_from>1.499700e+00</h_from>
+		<h_to>1.500600e+00</h_to>
+		<h_to_2>3.800000e+00</h_to_2>
+		<has_scanfile>1</has_scanfile>
+		<instr>instr.taz</instr>
+		<k_from>0.000000e+00</k_from>
+		<k_to>0.000000e+00</k_to>
+		<k_to_2>4.200000e+00</k_to_2>
+		<kfix>2.662020e+00</kfix>
+		<l_from>1.499700e+00</l_from>
+		<l_to>1.500700e+00</l_to>
+		<l_to_2>0.000000e+00</l_to_2>
+		<mono_foc>0</mono_foc>
+		<neutron_count>2500</neutron_count>
+		<sample_step_count>1</sample_step_count>
+		<scan_2d>0</scan_2d>
+		<scanfile>scan.dat</scanfile>
+		<sqw>magnonmod</sqw>
+		<sqw_conf>model.magpie</sqw_conf>
+		<sqw_errors>
+			<B_align_spins>0</B_align_spins>
+			<B_dir>0</B_dir>
+			<B_mag>0</B_mag>
+			<J_afm1>0</J_afm1>
+			<J_afm2>0</J_afm2>
+			<J_am1>0</J_am1>
+			<J_am2>0</J_am2>
+			<J_fm1>0</J_fm1>
+			<S0>0</S0>
+			<T>0</T>
+			<channel>0</channel>
+			<checks>0</checks>
+			<cutoff>0</cutoff>
+			<inc_amp>0</inc_amp>
+			<inc_lineshape>0</inc_lineshape>
+			<inc_sigma>0</inc_sigma>
+			<lineshape>0</lineshape>
+			<mode_idx>0</mode_idx>
+			<powder_enabled>0</powder_enabled>
+			<powder_num_Qs>0</powder_num_Qs>
+			<sigma>0</sigma>
+			<silent>0</silent>
+			<twinning_angles>0</twinning_angles>
+			<twinning_axes>0</twinning_axes>
+			<twinning_enabled>0</twinning_enabled>
+			<twinning_fractions>0</twinning_fractions>
+			<uc_01>0</uc_01>
+			<use_model_bose>0</use_model_bose>
+			<use_pol_coords>0</use_pol_coords>
+		</sqw_errors>
+		<sqw_fitvar>
+			<B_align_spins>0</B_align_spins>
+			<B_dir>0</B_dir>
+			<B_mag>0</B_mag>
+			<J_afm1>0</J_afm1>
+			<J_afm2>0</J_afm2>
+			<J_am1>0</J_am1>
+			<J_am2>0</J_am2>
+			<J_fm1>0</J_fm1>
+			<S0>0</S0>
+			<T>0</T>
+			<channel>0</channel>
+			<checks>0</checks>
+			<cutoff>0</cutoff>
+			<inc_amp>0</inc_amp>
+			<inc_lineshape>0</inc_lineshape>
+			<inc_sigma>0</inc_sigma>
+			<lineshape>0</lineshape>
+			<mode_idx>0</mode_idx>
+			<powder_enabled>0</powder_enabled>
+			<powder_num_Qs>0</powder_num_Qs>
+			<sigma>0</sigma>
+			<silent>0</silent>
+			<twinning_angles>0</twinning_angles>
+			<twinning_axes>0</twinning_axes>
+			<twinning_enabled>0</twinning_enabled>
+			<twinning_fractions>0</twinning_fractions>
+			<uc_01>0</uc_01>
+			<use_model_bose>0</use_model_bose>
+			<use_pol_coords>0</use_pol_coords>
+		</sqw_fitvar>
+		<sqw_params>
+			<B_align_spins>0</B_align_spins>
+			<B_dir>0 0 0</B_dir>
+			<B_mag>0</B_mag>
+			<J_afm1>3.99</J_afm1>
+			<J_afm2>0.47</J_afm2>
+			<J_am1>0.068</J_am1>
+			<J_am2>-0.022</J_am2>
+			<J_fm1>-0.12</J_fm1>
+			<S0>1</S0>
+			<T>10</T>
+			<channel>-1</channel>
+			<checks>0</checks>
+			<cutoff>0.025</cutoff>
+			<inc_amp>0</inc_amp>
+			<inc_lineshape>0</inc_lineshape>
+			<inc_sigma>0.025</inc_sigma>
+			<lineshape>0</lineshape>
+			<mode_idx>-1</mode_idx>
+			<powder_enabled>0</powder_enabled>
+			<powder_num_Qs>512</powder_num_Qs>
+			<sigma>0.5</sigma>
+			<silent>0</silent>
+			<twinning_angles>5</twinning_angles>
+			<twinning_axes>0 0 1</twinning_axes>
+			<twinning_enabled>0</twinning_enabled>
+			<twinning_fractions>0.5</twinning_fractions>
+			<uc_01>0</uc_01>
+			<use_model_bose>0</use_model_bose>
+			<use_pol_coords>0</use_pol_coords>
+		</sqw_params>
+		<sqw_ranges>
+			<B_align_spins>open : open</B_align_spins>
+			<B_dir>open : open</B_dir>
+			<B_mag>open : open</B_mag>
+			<J_afm1>open : open</J_afm1>
+			<J_afm2>open : open</J_afm2>
+			<J_am1>open : open</J_am1>
+			<J_am2>open : open</J_am2>
+			<J_fm1>open : open</J_fm1>
+			<S0>open : open</S0>
+			<T>open : open</T>
+			<channel>open : open</channel>
+			<checks>open : open</checks>
+			<cutoff>open : open</cutoff>
+			<inc_amp>open : open</inc_amp>
+			<inc_lineshape>open : open</inc_lineshape>
+			<inc_sigma>open : open</inc_sigma>
+			<lineshape>open : open</lineshape>
+			<mode_idx>open : open</mode_idx>
+			<powder_enabled>open : open</powder_enabled>
+			<powder_num_Qs>open : open</powder_num_Qs>
+			<sigma>open : open</sigma>
+			<silent>open : open</silent>
+			<twinning_angles>open : open</twinning_angles>
+			<twinning_axes>open : open</twinning_axes>
+			<twinning_enabled>open : open</twinning_enabled>
+			<twinning_fractions>open : open</twinning_fractions>
+			<uc_01>open : open</uc_01>
+			<use_model_bose>open : open</use_model_bose>
+			<use_pol_coords>open : open</use_pol_coords>
+		</sqw_ranges>
+		<step_count>128</step_count>
+	</monteconvo>
+</taz>

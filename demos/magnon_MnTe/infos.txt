@@ -1,0 +1,4 @@
+MnTe magnon experiments [1] performed at IN8 [2]. The magnetic model is based on [3].
+[1] https://doi.org/10.1103/g8sv-69pb
+[2] https://www.ill.eu/en/for-ill-users/instruments/instruments-list/in8
+[3] https://doi.org/10.1103/PhysRevLett.133.156702
