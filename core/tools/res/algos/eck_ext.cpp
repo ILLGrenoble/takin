@@ -157,7 +157,7 @@ get_mono_vals(const length& src_w, const length& src_h,
 		);
 		Av(0, 1) = Av(1, 0) = half / (ki*angs*ki*angs) *
 		(
-/*w*/		//	- units::pow<2>(1./coll_v_pre_mono) *rads*rads   // missing in paper?
+/*w*/		//	- units::pow<2>(one/coll_v_pre_mono) *rads*rads   // missing in paper?
 /*~x*/			+ dist_vsrc_mono*dist_mono_sample/(src_h*src_h)
 /*y*/			- Av_t0*Av_t0 * rads*rads
 /*z*/			+ Av_t0*Av_t1 * rads*rads
@@ -251,12 +251,12 @@ get_mono_vals(const length& src_w, const length& src_h,
 		matD(1, 1) = -dist_mono_sample/angs / (ki*angs*s_th_m) / ws[1];
 		matD(1, 2) = (one - inv_mono_curvh*angs * dist_mono_sample/angs/s_th_m) / ki/angs / ws[2];
 
-		t_vec vecW = tl::make_vec({ 1./ws[0], 1./s_th_m/ws[1], inv_mono_curvh*angs/s_th_m/ws[2] });
-		t_vec vecV = tl::make_vec({ 2.*s_th_m*c_th_m/ws[0], c_th_m/ws[1], inv_mono_curvh*angs*c_th_m/ws[2] });
+		t_vec vecW = tl::make_vec({ one/ws[0], one/s_th_m/ws[1], inv_mono_curvh*angs/s_th_m/ws[2] });
+		t_vec vecV = tl::make_vec({ two*s_th_m*c_th_m/ws[0], c_th_m/ws[1], inv_mono_curvh*angs*c_th_m/ws[2] });
 		if(t_th_m < 0.)
 			vecV = -vecV;
 
-		t_real vv = 0.5 * (ublas::inner_prod(vecV, vecV) + 1. / thick / thick);
+		t_real vv = half * (ublas::inner_prod(vecV, vecV) + one / thick / thick);
 		t_real vw = ublas::inner_prod(vecV, vecW);
 		t_vec Dv = ublas::prod(matD, vecV);
 		t_mat DvDv = 0.25 * ublas::outer_prod(Dv, Dv) / vv;
@@ -265,11 +265,11 @@ get_mono_vals(const length& src_w, const length& src_h,
 		{
 			for(int j = 0; j < 2; ++j)
 				A(i, j) -= DvDv(i, j);
-			B(i, 1) -= 0.5 * Dv[i]*vw / vv;
+			B(i, 1) -= half * Dv[i]*vw / vv;
 		}
 		C(1, 1) -= 0.25 * vw*vw / vv;
 
-		refl /= std::sqrt(2.*vv) * thick;
+		refl /= std::sqrt(two*vv) * thick;
 	}
 
 
@@ -476,14 +476,14 @@ ResoResults calc_eck_ext(const EckParams& eck)
 
 	// trafo, equ. 52 in [eck14]
 	t_mat T = ublas::zero_matrix<t_real>(ECK_NUM_QE, ECK_NUM_KIKF);
-	T(ECK_Q_X, ECK_KI_X) = T(ECK_Q_Y, ECK_KI_Y) = T(ECK_Q_Z, ECK_KI_Z) = +1.;
-	T(ECK_Q_X, ECK_KF_X) = T(ECK_Q_Y, ECK_KF_Y) = T(ECK_Q_Z, ECK_KF_Z) = -1.;
+	T(ECK_Q_X, ECK_KI_X) = T(ECK_Q_Y, ECK_KI_Y) = T(ECK_Q_Z, ECK_KI_Z) = +one;
+	T(ECK_Q_X, ECK_KF_X) = T(ECK_Q_Y, ECK_KF_Y) = T(ECK_Q_Z, ECK_KF_Z) = -one;
 	T(ECK_OM, ECK_KI_X) = two*ksq2E * kipara * angs;
 	T(ECK_OM, ECK_KF_X) = two*ksq2E * kfpara * angs;
 	T(ECK_OM, ECK_KI_Y) = two*ksq2E * kperp * angs;
 	T(ECK_OM, ECK_KF_Y) = t_real(-2)*ksq2E * kperp * angs;
-	T(ECK_K_Y, ECK_KI_Y) = T(ECK_K_Z, ECK_KI_Z) = (0.5 - dE);
-	T(ECK_K_Y, ECK_KF_Y) = T(ECK_K_Z, ECK_KF_Z) = (0.5 + dE);
+	T(ECK_K_Y, ECK_KI_Y) = T(ECK_K_Z, ECK_KI_Z) = (half - dE);
+	T(ECK_K_Y, ECK_KF_Y) = T(ECK_K_Z, ECK_KF_Z) = (half + dE);
 	t_mat Tinv;
 	if(!tl::inverse(T, Tinv))
 	{
@@ -569,8 +569,8 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	// sample mosaic, gives the same as equ. 4.3 in [end25]
 	// careful: factor -0.5*... missing in U matrix compared to normal gaussian!
 	t_mat mosaic = tl::submatrix_wnd(U, 2, 2, 1, 1);
-	mosaic(0, 0) += 0.5 / mos_Q_sq[0];  // horizontal
-	mosaic(1, 1) += 0.5 / mos_Q_sq[1];  // vertical
+	mosaic(0, 0) += half / mos_Q_sq[0];  // horizontal
+	mosaic(1, 1) += half / mos_Q_sq[1];  // vertical
 
 	t_mat mosaic_inv;
 	if(!tl::inverse(mosaic, mosaic_inv))
@@ -582,14 +582,14 @@ ResoResults calc_eck_ext(const EckParams& eck)
 
 	// equ. 4.4 in [end25]
 	Z *= pi / std::sqrt(tl::determinant(mosaic));
-	Z *= /*fwhm2sig*fwhm2sig*/ 1. / (twopi * std::sqrt(mos_Q_sq[0] * mos_Q_sq[1]));
+	Z *= /*fwhm2sig*fwhm2sig*/ one / (twopi * std::sqrt(mos_Q_sq[0] * mos_Q_sq[1]));
 
 	// this ignores off-diagonals
 	/*for(int comp = 0; comp < 2; ++comp)  // horizontal and vertical components
 	{
 		t_vec Pvec = tl::get_row<t_vec>(matP, comp + 1);
 		t_vec Uvec = tl::get_column<t_vec>(U, comp + 1);
-		t_real Mnorm = 1./mos_Q_sq[comp] + U(comp + 1, comp + 1);
+		t_real Mnorm = one/mos_Q_sq[comp] + U(comp + 1, comp + 1);
 
 		// gives the same as equ. 4.5 in [end25]
 		matK -= 0.25 * ublas::outer_prod(Pvec, Pvec) / Mnorm;
@@ -618,14 +618,15 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	// sample rotation, TODO: check
 
 	// cuboid sample integration, page 16 in [end25]
-	t_real sample_var[3] = { 0.5/var_uniform/var_uniform, 0.5/var_uniform/var_uniform, 0.5/var_uniform/var_uniform };
+	t_real sample_var[3] = { half/var_uniform/var_uniform, half/var_uniform/var_uniform, half/var_uniform/var_uniform };
 	volume V_sample = eck.sample_w_perpq * eck.sample_w_q * eck.sample_h;
 	if(!eck.bSampleCub)
 	{
 		// cylindrical sample integration, equ. 5.13 in [end25]
 		//sample_var[0] = sample_var[1] = 6./pi / 0.5*0.5 /* diameter -> radius */;
-		sample_var[0] = sample_var[1] = 0.5/var_circular/var_circular;
-		V_sample = pi * half*eck.sample_w_perpq * half*eck.sample_w_q * eck.sample_h;
+		sample_var[0] = sample_var[1] = half/var_circular/var_circular;
+		V_sample *= var_circular * var_circular;
+		V_sample /= var_uniform * var_uniform;
 	}
 
 	t_mat sample_dims = tl::diag_matrix<t_mat>({
@@ -637,8 +638,7 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	// internal sample rotation
 	t_mat sample_obj_rot = tl::rotation_matrix_3d_z<t_mat>(eck.sample_rot_z/rads);
 	sample_dims = tl::transform<t_mat>(sample_dims, sample_obj_rot, true);
-
-	//sample_dims = tl::transform<t_mat>(sample_dims, Dalph_i, true);
+	sample_dims = tl::transform<t_mat>(sample_dims, ublas::trans(Dalph_i), true);
 
 	t_mat T_E = ublas::identity_matrix<t_real>(3);
 	if(eck.bSampleInOrientedSys)
@@ -664,8 +664,8 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	// page 15 in [end25]
 	//U -= 0.25 / detN * tl::transform<t_mat>(Nadj, ublas::trans(matP), true);
 	//t_mat NadjK = ublas::prod(Nadj, matK);
-	//matP -= 1. / detN * ublas::prod(matP, NadjK);
-	//matK -= 1. / detN * ublas::prod(matK, NadjK);
+	//matP -= one / detN * ublas::prod(matP, NadjK);
+	//matK -= pne / detN * ublas::prod(matK, NadjK);
 	U -= 0.25 * tl::transform<t_mat>(Ninv, ublas::trans(matP), true);
 	t_mat NinvK = ublas::prod(Ninv, matK);
 	matP -= ublas::prod(matP, NinvK);
@@ -680,13 +680,13 @@ ResoResults calc_eck_ext(const EckParams& eck)
 
 	// normalise R0 to sample volume (already taken care of partially)
 	if(eck.flags & NORM_TO_SAMPLE)
-		Z /= V_sample / units::pow<3>(/*angs*/ cm);
+		Z /= V_sample / units::pow<3>(cm);
 	//--------------------------------------------------------------------------
 
 
 	// quadratic part of quadric (matrix U)
 	// careful: factor -0.5*... missing in U matrix compared to normal gaussian!
-	res.reso = 2. * U;
+	res.reso = two * U;
 	// linear and constant part of quadric (V and W in [eck14], equ. 2.2 in [end25])
 	t_vec sample_pos_rot = ublas::prod(ublas::trans(Dalph_i), sample_pos);  // thanks to M. Enderle for pointing this out
 	res.reso_v = ublas::prod(matP, sample_pos_rot);
@@ -725,16 +725,16 @@ ResoResults calc_eck_ext(const EckParams& eck)
 		if(tl::float_equal<t_real>(monitor_thick / cm, 0.))
 			monitor_thick = eck.mono_thick;
 
-		t_real mon_shape = eck.bMonitorRect ? 0.5/var_uniform/var_uniform : 0.5/var_circular/var_circular;
+		t_real mon_shape = eck.bMonitorRect ? half/var_uniform/var_uniform : half/var_circular/var_circular;
 		t_mat mon_dims = tl::diag_matrix<t_mat>({
-			0.5/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
+			half/var_uniform/var_uniform / (monitor_thick*monitor_thick /angs/angs),
 			mon_shape / (monitor_w*monitor_w /angs/angs),
 			mon_shape / (monitor_h*monitor_h /angs/angs) });
 
 		t_mat mon_int = ublas::zero_matrix<t_real>(6, 6);
 		tl::submatrix_copy<t_mat>(mon_int, std::get<0>(tupMon), 0, 0);
-		tl::submatrix_copy<t_mat>(mon_int, 0.5 * ublas::trans(std::get<1>(tupMon)), 3, 0);
-		tl::submatrix_copy<t_mat>(mon_int, 0.5 * std::get<1>(tupMon), 0, 3);
+		tl::submatrix_copy<t_mat>(mon_int, half * ublas::trans(std::get<1>(tupMon)), 3, 0);
+		tl::submatrix_copy<t_mat>(mon_int, half * std::get<1>(tupMon), 0, 3);
 		tl::submatrix_copy<t_mat>(mon_int, std::get<2>(tupMon) + mon_dims, 3, 3);
 
 		// removes all monochromator intensity factors
@@ -746,6 +746,18 @@ ResoResults calc_eck_ext(const EckParams& eck)
 
 		// convert to pop prefactors for comparison
 		res.dR0 *= 288. * pi / std::pow(angs / cm, t_real(3.));
+
+		// normalise R0 to monitor volume
+		if(!tl::float_equal<t_real>(monitor_thick/cm, 0.))
+		{
+			volume V_mon = monitor_w * monitor_h * monitor_thick;
+			if(!eck.bMonitorRect)
+			{
+				V_mon *= var_circular * var_circular;
+				V_mon /= var_uniform * var_uniform;
+			}
+			res.dR0 *= V_mon / units::pow<3>(cm);
+		}
 
 		//res.dR0 /= dReflM;
 	}

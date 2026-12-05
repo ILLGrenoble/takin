@@ -58,6 +58,8 @@ static const auto rads = tl::get_one_radian<t_real>();
 static const auto meV = tl::get_one_meV<t_real>();
 static const auto cm = tl::get_one_centimeter<t_real>();
 static const t_real sig2fwhm = tl::get_SIGMA2FWHM<t_real>();
+static const t_real zero = t_real(0);
+static const t_real half = t_real(0.5);
 static const t_real one = t_real(1);
 static const t_real pi = tl::get_pi<t_real>();
 static const t_real twopi = t_real(2) * tl::get_pi<t_real>();
@@ -98,8 +100,8 @@ ResoResults calc_pop_cn(const CNParams& pop)
 
 	res.Q_avg.resize(4);
 	res.Q_avg[0] = pop.Q * angs;
-	res.Q_avg[1] = 0.;
-	res.Q_avg[2] = 0.;
+	res.Q_avg[1] = zero;
+	res.Q_avg[2] = zero;
 	res.Q_avg[3] = pop.E / meV;
 
 	// if the user moved the scattering angle to the other
@@ -132,11 +134,11 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	angle mono_mosaic_v = pop.mono_mosaic_v;
 	angle sample_mosaic_v = pop.sample_mosaic_v;
 	angle ana_mosaic_v = pop.ana_mosaic_v;
-	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.))
+	if(tl::float_equal<t_real>(mono_mosaic_v/rads, zero))
 		mono_mosaic_v = pop.mono_mosaic;
-	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.))
+	if(tl::float_equal<t_real>(sample_mosaic_v/rads, zero))
 		sample_mosaic_v = pop.sample_mosaic;
-	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.))
+	if(tl::float_equal<t_real>(ana_mosaic_v/rads, zero))
 		ana_mosaic_v = pop.ana_mosaic;
 
 
@@ -193,13 +195,13 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	const t_real c_th_a = units::cos(thetaa);
 	const t_real cot_th_m = c_th_m / s_th_m;
 	const t_real cot_th_a = c_th_a / s_th_a;
-	const t_real sign_z = -1.;  // to compare with the calculations by F. Bourdarot
+	const t_real sign_z = -one;  // to compare with the calculations by F. Bourdarot
 
 	// A matrix, [pop75], Appendix 1
 	auto get_div_monosample = [](t_real ki, t_real cot_th_m) -> std::tuple<t_real, t_real>
 	{
-		t_real div_mono = t_real(0.5) * ki * cot_th_m;
-		t_real div_sample = t_real(-0.5) * ki * cot_th_m;
+		t_real div_mono = half * ki * cot_th_m;
+		t_real div_sample = -half * ki * cot_th_m;
 		return std::make_tuple(div_mono, div_sample);
 	};
 
@@ -224,14 +226,14 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	// --------------------------------------------------------------------
 	// C matrix, [pop75], Appendix 1
 	t_mat C_trafo = ublas::zero_matrix<t_real>(POP_NUM_COORDS, POP_NUM_COMPS);
-	C_trafo(POP_MONO_H, POP_PRESAMPLE_H) = 0.5;
-	C_trafo(POP_MONO_H, POP_PREMONO_H) = 0.5;
-	C_trafo(POP_MONO_V, POP_PREMONO_V) = t_real(0.5)/s_th_m;
-	C_trafo(POP_MONO_V, POP_PRESAMPLE_V) = t_real(-0.5)/s_th_m;  // typo in paper
-	C_trafo(POP_ANA_H, POP_POSTANA_H) = 0.5;
-	C_trafo(POP_ANA_H, POP_POSTSAMPLE_H) = 0.5;
-	C_trafo(POP_ANA_V, POP_POSTSAMPLE_V) = t_real(0.5)/s_th_a;
-	C_trafo(POP_ANA_V, POP_POSTANA_V) = t_real(-0.5)/s_th_a;
+	C_trafo(POP_MONO_H, POP_PRESAMPLE_H) = half;
+	C_trafo(POP_MONO_H, POP_PREMONO_H) = half;
+	C_trafo(POP_MONO_V, POP_PREMONO_V) = half/s_th_m;
+	C_trafo(POP_MONO_V, POP_PRESAMPLE_V) = -half/s_th_m;  // typo in paper
+	C_trafo(POP_ANA_H, POP_POSTANA_H) = half;
+	C_trafo(POP_ANA_H, POP_POSTSAMPLE_H) = half;
+	C_trafo(POP_ANA_V, POP_POSTSAMPLE_V) = half/s_th_a;
+	C_trafo(POP_ANA_V, POP_POSTANA_V) = -half/s_th_a;
 	// --------------------------------------------------------------------
 
 
@@ -281,9 +283,9 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	// --------------------------------------------------------------------
 	res.reso *= sig2fwhm*sig2fwhm;
 	res.reso_v = ublas::zero_vector<t_real>(4);
-	res.reso_s = 0.;
+	res.reso_s = zero;
 
-	/*if(pop.dsample_sense < 0.)
+	/*if(pop.dsample_sense < zero)
 	{
 		// mirror Q_perp
 		t_mat matMirror = tl::mirror_matrix<t_mat>(res.reso.size1(), 1);

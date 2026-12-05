@@ -63,6 +63,7 @@ static const auto meV = tl::get_one_meV<t_real>();
 static const auto sec = tl::get_one_second<t_real>();
 static const auto mn = tl::get_m_n<t_real>();
 static const auto hbar = tl::get_hbar<t_real>();
+static const t_real zero = t_real(0);
 static const t_real one = t_real(1);
 static const t_real two = t_real(2);
 static const t_real twopi = two * tl::get_pi<t_real>();
@@ -107,9 +108,9 @@ t_real chess_R0(bool norm_to_ki_vol,
 
 	// R0x see: [mit84], equ. A.43
 	R0 /= std::sqrt(
-		  M(1,1)*V(1,4)*V(1,4)    + M(3,3)*V(3,4)*V(3,4)
-		+ M(4,4)*V(4,4)*V(4,4)    + M(0,0)*V(0,4)*V(0,4)
-		+ M(0,1)*V(0,4)*V(1,4)*2. + M(3,4)*V(4,4)*V(3,4)*2.);
+		  M(1,1)*V(1,4)*V(1,4)     + M(3,3)*V(3,4)*V(3,4)
+		+ M(4,4)*V(4,4)*V(4,4)     + M(0,0)*V(0,4)*V(0,4)
+		+ M(0,1)*V(0,4)*V(1,4)*two + M(3,4)*V(4,4)*V(3,4)*two);
 	// TODO: R0z
 	R0 *= twopi;
 
@@ -125,8 +126,8 @@ ResoResults calc_cn(const CNParams& cn)
 
 	res.Q_avg.resize(4);
 	res.Q_avg[0] = cn.Q * angs;
-	res.Q_avg[1] = 0.;
-	res.Q_avg[2] = 0.;
+	res.Q_avg[1] = zero;
+	res.Q_avg[2] = zero;
 	res.Q_avg[3] = cn.E / meV;
 
 	// if the user moved the scattering angle to the other
@@ -168,11 +169,11 @@ ResoResults calc_cn(const CNParams& cn)
 	angle mono_mosaic_v = cn.mono_mosaic_v;
 	angle ana_mosaic_v = cn.ana_mosaic_v;
 	angle sample_mosaic_v = cn.sample_mosaic_v;
-	if(tl::float_equal<t_real>(mono_mosaic_v/rads, 0.))
+	if(tl::float_equal<t_real>(mono_mosaic_v/rads, zero))
 		mono_mosaic_v = cn.mono_mosaic;
-	if(tl::float_equal<t_real>(ana_mosaic_v/rads, 0.))
+	if(tl::float_equal<t_real>(ana_mosaic_v/rads, zero))
 		ana_mosaic_v = cn.ana_mosaic;
-	if(tl::float_equal<t_real>(sample_mosaic_v/rads, 0.))
+	if(tl::float_equal<t_real>(sample_mosaic_v/rads, zero))
 		sample_mosaic_v = cn.sample_mosaic;
 
 
@@ -189,17 +190,17 @@ ResoResults calc_cn(const CNParams& cn)
 		// horizontal part
 		t_vec vecMos(2);
 		vecMos[0] = t_th;
-		vecMos[1] = 1.;
+		vecMos[1] = one;
 		vecMos /= k*angs * mosaic/rads;
 
 		t_vec vecColl1(2);
-		vecColl1[0] = 2.*t_th;
-		vecColl1[1] = 1.;
+		vecColl1[0] = two*t_th;
+		vecColl1[1] = one;
 		vecColl1 /= (k*angs * coll1/rads);
 
 		t_vec vecColl2(2);
-		vecColl2[0] = 0;
-		vecColl2[1] = 1.;
+		vecColl2[0] = zero;
+		vecColl2[1] = one;
 		vecColl2 /= (k*angs * coll2/rads);
 
 		t_mat matHori = ublas::outer_prod(vecMos, vecMos) +
@@ -261,7 +262,7 @@ ResoResults calc_cn(const CNParams& cn)
 		(cn.sample_mosaic/rads * cn.Q*angs);
 	t_vec vec1 = tl::get_column<t_vec>(M_trafo, 1);
 	//const t_real M_vert = M_trafo(2, 2);
-	M_trafo -= ublas::outer_prod(vec1, vec1) / (1./mos_Q_sq + M_trafo(1, 1));
+	M_trafo -= ublas::outer_prod(vec1, vec1) / (one/mos_Q_sq + M_trafo(1, 1));
 	//M_trafo(2, 2) = M_vert;
 
 	// add vertical sample mosaic
@@ -269,14 +270,14 @@ ResoResults calc_cn(const CNParams& cn)
 		(sample_mosaic_v/rads * cn.Q*angs) *
 		(sample_mosaic_v/rads * cn.Q*angs);
 	t_vec vec2 = tl::get_column<t_vec>(M_trafo, 2);
-	M_trafo -= ublas::outer_prod(vec2, vec2) / (1./mos_v_Q_sq + M_trafo(2, 2));
+	M_trafo -= ublas::outer_prod(vec2, vec2) / (one/mos_v_Q_sq + M_trafo(2, 2));
 
 	res.reso = M_trafo;
 	res.reso *= sig2fwhm*sig2fwhm;
 	res.reso_v = ublas::zero_vector<t_real>(4);
-	res.reso_s = 0.;
+	res.reso_s = zero;
 
-	/*if(cn.dsample_sense < 0.)
+	/*if(cn.dsample_sense < zero)
 	{
 		// mirror Q_perp
 		t_mat matMirror = tl::mirror_matrix<t_mat>(res.reso.size1(), 1);
@@ -322,7 +323,7 @@ ResoResults calc_cn(const CNParams& cn)
 	{
 		// [mit84], equ. B.10
 		res.dR0 *=
-			  one/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), 2.))
+			  one/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), two))
 			* one/std::sqrt(M(2, 2) + M(5, 5))
 			* one/std::sqrt(one + std::pow(two*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, two))
 			* one/std::sqrt(one + std::pow(two*s_th_m*mono_mosaic_v/cn.coll_v_pre_mono, two));
@@ -359,7 +360,7 @@ ResoResults calc_cn(const CNParams& cn)
 	{
 		res.dR0 /= mono_r0;
 		res.dR0 /= var_uniform*var_uniform;
-		res.dR0 *= std::pow(sig2fwhm, t_real(2.));
+		res.dR0 *= std::pow(sig2fwhm, two);
 	}
 
 	if(cn.flags & NORM_TO_RESVOL)

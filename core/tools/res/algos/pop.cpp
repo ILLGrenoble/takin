@@ -260,13 +260,13 @@ ResoResults calc_pop(const PopParams& pop)
 	const t_real cot_th_a = c_th_a / s_th_a;
 	const t_real s_th_s = units::sin(half*twotheta);
 	const t_real c_th_s = units::cos(half*twotheta);
-	const t_real sign_z = -1.; // to compare with the calculations by F. Bourdarot -> should cancel out
+	const t_real sign_z = -one; // to compare with the calculations by F. Bourdarot -> should cancel out
 
 	// A matrix, [pop75], Appendix 1
 	auto get_div_monosample = [](t_real ki, t_real cot_th_m) -> std::tuple<t_real, t_real>
 	{
 		t_real div_mono = half * ki * cot_th_m;
-		t_real div_sample = t_real(-0.5) * ki * cot_th_m;
+		t_real div_sample = -half * ki * cot_th_m;
 		return std::make_tuple(div_mono, div_sample);
 	};
 
@@ -380,7 +380,7 @@ ResoResults calc_pop(const PopParams& pop)
 		std::array<t_real, 8> arr;
 
 		// horizontal
-		arr[POP_SRC_Y] = t_real(-0.5) / dist_hsrc_mono * cm;
+		arr[POP_SRC_Y] = -half / dist_hsrc_mono * cm;
 
 		arr[POP_MONO_X] = c_th_m * (half / dist_mono_sample * cm
 			- half / dist_hsrc_mono * cm),
@@ -392,11 +392,11 @@ ResoResults calc_pop(const PopParams& pop)
 		arr[POP_SAMPLE_Y] = half * c_th_s / dist_mono_sample * cm;
 
 		// vertical
-		arr[POP_SRC_Z] = t_real(-0.5) / (dist_vsrc_mono/cm * s_th_m);
+		arr[POP_SRC_Z] = -half / (dist_vsrc_mono/cm * s_th_m);
 		arr[POP_MONO_Z] = ( + half / dist_vsrc_mono * cm
 			+ half / dist_mono_sample * cm ) / s_th_m
 			- inv_curvv * cm;
-		arr[POP_SAMPLE_Z] = t_real(-0.5) / (dist_mono_sample/cm * s_th_m);
+		arr[POP_SAMPLE_Z] = -half / (dist_mono_sample/cm * s_th_m);
 		return arr;
 	};
 
@@ -636,12 +636,12 @@ ResoResults calc_pop(const PopParams& pop)
 		return res;
 	}
 
-	t_real sign_z_mon = 1.; //sign_z;
+	t_real sign_z_mon = one; //sign_z;
 	t_mat T_mono_mosaic_trafo = ublas::zero_matrix<t_real>(POP_MONO_V+1, POP_SAMPLE_Z+1);
 	auto mon_mosaic_trafo = get_mosaic_trafo(
 		pop.dist_vsrc_mono, pop.dist_hsrc_mono,
 		dist_mono_monitor,  // monitor in sample position of calculation
-		s_th_m, c_th_m, 0., 1.,
+		s_th_m, c_th_m, zero, one,
 		inv_mono_curvh, inv_mono_curvv);
 	T_mono_mosaic_trafo(POP_MONO_H, POP_SRC_Y) = mon_mosaic_trafo[POP_SRC_Y]; // sign forgotten in paper
 	T_mono_mosaic_trafo(POP_MONO_H, POP_MONO_X) = mon_mosaic_trafo[POP_MONO_X];
@@ -655,7 +655,7 @@ ResoResults calc_pop(const PopParams& pop)
 	t_mat D_mono_geo_div_trafo = ublas::zero_matrix<t_real>(POP_PRESAMPLE_V+1, POP_SAMPLE_Z+1);
 	auto mon_geo_trafo = get_geo_trafo(pop.dist_vsrc_mono,
 		pop.dist_hsrc_mono, dist_mono_monitor,  // monitor in sample position of calculation with "scattering" angle 0
-		s_th_m, c_th_m, 0., 1.);
+		s_th_m, c_th_m, zero, one);
 	D_mono_geo_div_trafo(POP_PREMONO_H, POP_SRC_Y) = mon_geo_trafo[0];
 	D_mono_geo_div_trafo(POP_PREMONO_H, POP_MONO_X) = mon_geo_trafo[1];
 	D_mono_geo_div_trafo(POP_PREMONO_H, POP_MONO_Y) = mon_geo_trafo[2];
@@ -766,6 +766,13 @@ ResoResults calc_pop(const PopParams& pop)
 			/ pop.dist_hsrc_mono / pop.dist_vsrc_mono * cm*cm
 			/ dist_mono_monitor / dist_mono_monitor * cm*cm;
 		res.dR0 /= std::pow(sig2fwhm, t_real(3.));
+
+		// normalise R0 to monitor volume
+		if(!tl::float_equal<t_real>(monitor_thick/cm, 0.))
+		{
+			volume V_mon = dMultMonitor / var_uniform * monitor_w * monitor_h * monitor_thick;
+			res.dR0 *= V_mon / units::pow<3>(cm);
+		}
 	}
 	else
 	{
@@ -774,15 +781,13 @@ ResoResults calc_pop(const PopParams& pop)
 
 	res.dR0 = std::abs(res.dR0);
 
+
 	if(pop.flags & NORM_TO_SAMPLE)
 	{
 		// normalise R0 to sample volume
-		volume V_sample = pop.bSampleCub
-			? pop.sample_w_perpq * pop.sample_w_q * pop.sample_h
-			: pi * half*pop.sample_w_perpq * half*pop.sample_w_q * pop.sample_h;
-		res.dR0 /= V_sample / units::pow<3>(cm /*angs*/);
+		volume V_sample = dMultSample / var_uniform * pop.sample_w_perpq * pop.sample_w_q * pop.sample_h;
+		res.dR0 /= V_sample / units::pow<3>(cm);
 	}
-
 
 	if(pop.flags & NORM_TO_RESVOL)
 	{
