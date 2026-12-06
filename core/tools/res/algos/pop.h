@@ -75,10 +75,6 @@ struct PopParams : public CNParams
 	tl::t_length_si<t_real_reso> det_w;
 	tl::t_length_si<t_real_reso> det_h;
 
-	bool bGuide = false;
-	tl::t_angle_si<t_real_reso> guide_div_h;
-	tl::t_angle_si<t_real_reso> guide_div_v;
-
 	tl::t_length_si<t_real_reso> dist_mono_sample;
 	tl::t_length_si<t_real_reso> dist_sample_ana;
 	tl::t_length_si<t_real_reso> dist_ana_det;

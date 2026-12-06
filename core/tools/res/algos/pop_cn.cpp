@@ -122,13 +122,13 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	angle coll_h_pre_mono = pop.coll_h_pre_mono;
 	angle coll_v_pre_mono = pop.coll_v_pre_mono;
 
-	/*if(pop.bGuide)
+	if(pop.bGuide)
 	{
 		length lam = tl::k2lam(pop.ki);
 
 		coll_h_pre_mono = lam*(pop.guide_div_h/angs);
 		coll_v_pre_mono = lam*(pop.guide_div_v/angs);
-	}*/
+	}
 
 	// if no vertical mosaic is given, use the horizontal one
 	angle mono_mosaic_v = pop.mono_mosaic_v;

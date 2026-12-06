@@ -73,6 +73,10 @@ struct CNParams
 	tl::t_angle_si<t_real_reso> sample_angles[3];
 	t_real_reso dsample_sense = 1.;
 
+	bool bGuide = false;
+	tl::t_angle_si<t_real_reso> guide_div_h;
+	tl::t_angle_si<t_real_reso> guide_div_v;
+
 	// vertical scattering in k_f: angle_kf = 90 deg
 	tl::t_angle_si<t_real_reso> angle_kf;
 

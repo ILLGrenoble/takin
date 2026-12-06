@@ -152,6 +152,17 @@ ResoResults calc_cn(const CNParams& cn)
 		res.strErr = "Transformation matrix cannot be inverted.";
 		return res;
 	}
+
+	angle coll_h_pre_mono = cn.coll_h_pre_mono;
+	angle coll_v_pre_mono = cn.coll_v_pre_mono;
+
+	if(cn.bGuide)
+	{
+		length lam = tl::k2lam(cn.ki);
+
+		coll_h_pre_mono = lam*(cn.guide_div_h/angs);
+		coll_v_pre_mono = lam*(cn.guide_div_v/angs);
+	}
 	// -------------------------------------------------------------------------
 
 
@@ -231,8 +242,8 @@ ResoResults calc_cn(const CNParams& cn)
 		= std::async(lpol, calc_mono_ana_res,
 			thetam, cn.ki,
 			cn.mono_mosaic, mono_mosaic_v,
-			cn.coll_h_pre_mono, cn.coll_h_pre_sample,
-			cn.coll_v_pre_mono, cn.coll_v_pre_sample);
+			coll_h_pre_mono, cn.coll_h_pre_sample,
+			coll_v_pre_mono, cn.coll_v_pre_sample);
 	std::future<t_mat> futAna
 		= std::async(lpol, calc_mono_ana_res,
 			-thetaa, cn.kf,
@@ -311,10 +322,10 @@ ResoResults calc_cn(const CNParams& cn)
 			* one/std::sqrt(one + std::pow(two*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, two))
 			* rads * units::sqrt(
 				  one/(cn.coll_v_pre_sample*cn.coll_v_pre_sample)
-				+ one/(cn.coll_v_pre_mono*cn.coll_v_pre_mono + t_real(4)*s_th_m*s_th_m*mono_mosaic_v*mono_mosaic_v))
+				+ one/(coll_v_pre_mono*coll_v_pre_mono + t_real(4)*s_th_m*s_th_m*mono_mosaic_v*mono_mosaic_v))
 			* rads*rads * units::sqrt(
-				  one/(cn.coll_h_pre_mono*cn.coll_h_pre_mono*cn.coll_h_pre_sample*cn.coll_h_pre_sample)
-				+ one/(t_real(4)*cn.coll_h_pre_mono*cn.coll_h_pre_mono*cn.mono_mosaic*cn.mono_mosaic)
+				  one/(coll_h_pre_mono*coll_h_pre_mono*cn.coll_h_pre_sample*cn.coll_h_pre_sample)
+				+ one/(t_real(4)*coll_h_pre_mono*coll_h_pre_mono*cn.mono_mosaic*cn.mono_mosaic)
 				+ one/(t_real(4)*cn.coll_h_pre_sample*cn.coll_h_pre_sample*cn.mono_mosaic*cn.mono_mosaic));
 		res.dR0 /= cn.ki*cn.ki*cn.ki*cn.ki * angs*angs*angs*angs * t_th_m;
 		//res.dR0 *= hbar/mn /angs/angs*sec / std::sqrt(twopi);
@@ -326,7 +337,7 @@ ResoResults calc_cn(const CNParams& cn)
 			  one/std::sqrt((M(1, 1) + M(4, 4)) * (M(0, 0) + M(3, 3)) - std::pow(M(0, 1) + M(3, 4), two))
 			* one/std::sqrt(M(2, 2) + M(5, 5))
 			* one/std::sqrt(one + std::pow(two*s_th_a*ana_mosaic_v/cn.coll_v_post_ana, two))
-			* one/std::sqrt(one + std::pow(two*s_th_m*mono_mosaic_v/cn.coll_v_pre_mono, two));
+			* one/std::sqrt(one + std::pow(two*s_th_m*mono_mosaic_v/coll_v_pre_mono, two));
 		res.dR0 /= cn.ki*cn.ki*cn.ki * angs*angs*angs;
 		//res.dR0 *= twopi*hbar/mn /angs/angs*sec;
 	}*/
@@ -335,7 +346,7 @@ ResoResults calc_cn(const CNParams& cn)
 		cn.ki, cn.kf, M, V_inv_trafo_QE,
 		thetam, thetaa, cn.twotheta,
 		cn.mono_mosaic, cn.ana_mosaic,
-		cn.coll_v_pre_mono, cn.coll_v_post_ana,
+		coll_v_pre_mono, cn.coll_v_post_ana,
 		dmono_refl, dana_effic);*/
 
 
@@ -343,8 +354,8 @@ ResoResults calc_cn(const CNParams& cn)
 			/ std::sqrt(std::abs(tl::determinant(matMono)))
 			/ std::pow(cn.ki*angs, t_real(3))
 			/ std::sqrt(one + t_real(4)
-					* s_th_m * mono_mosaic_v / cn.coll_v_pre_mono
-					* s_th_m * mono_mosaic_v / cn.coll_v_pre_mono);
+					* s_th_m * mono_mosaic_v / coll_v_pre_mono
+					* s_th_m * mono_mosaic_v / coll_v_pre_mono);
 	t_real ana_r0 = twopi * t_th_a / cn.ana_mosaic * rads
 			/ std::sqrt(std::abs(tl::determinant(matAna)))
 			/ std::pow(cn.kf*angs, t_real(3))
