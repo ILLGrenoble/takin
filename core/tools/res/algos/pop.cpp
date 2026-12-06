@@ -499,6 +499,7 @@ ResoResults calc_pop(const PopParams& pop)
 	if(bKfVertical)
 	{
 		// rotation
+		t_mat rotx_kf = tl::rotation_matrix_3d_x<t_mat>(pop.angle_kf / rads);
 		t_mat rot_kf = tl::rotation_matrix(
 		  tl::cross_3(
 				tl::make_vec<t_vec>({ -s_th_s, c_th_s, zero }),
@@ -519,7 +520,7 @@ ResoResults calc_pop(const PopParams& pop)
 
 		// rotate A_div_kikf_trafo
 		rot_kf = tl::unit_m<t_mat>(POP_NUM_KIKF);
-		tl::submatrix_copy(rot_kf, tl::rotation_matrix_3d_x<t_mat>(pop.angle_kf / rads), POP_KF_X, POP_KF_X);
+		tl::submatrix_copy(rot_kf, rotx_kf, POP_KF_X, POP_KF_X);
 		A_div_kikf_trafo = ublas::prod(rot_kf, A_div_kikf_trafo);
 	}
 	// --------------------------------------------------------------------

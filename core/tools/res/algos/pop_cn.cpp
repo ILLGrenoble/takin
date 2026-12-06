@@ -107,7 +107,7 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	// if the user moved the scattering angle to the other
 	// side of the scattering sense indicated by the flag
 	t_real manually_changed_sense = one;
-	if(pop.twotheta/rads < t_real(0))
+	if(pop.twotheta/rads < zero)
 		manually_changed_sense = -one;
 
 	angle thetaa = pop.thetaa * pop.dana_sense;
@@ -234,6 +234,21 @@ ResoResults calc_pop_cn(const CNParams& pop)
 	C_trafo(POP_ANA_H, POP_POSTSAMPLE_H) = half;
 	C_trafo(POP_ANA_V, POP_POSTSAMPLE_V) = half/s_th_a;
 	C_trafo(POP_ANA_V, POP_POSTANA_V) = -half/s_th_a;
+	// --------------------------------------------------------------------
+
+
+	// --------------------------------------------------------------------
+	// vertical or out-of-plane scattering in kf, as in eck.cpp
+	// --------------------------------------------------------------------
+	bool bKfVertical = !tl::float_equal<t_real>(pop.angle_kf / rads, zero);
+	if(bKfVertical)
+	{
+		// rotate A_div_kikf_trafo
+		t_mat rotx_kf = tl::rotation_matrix_3d_x<t_mat>(pop.angle_kf / rads);
+		t_mat rot_kf = tl::unit_m<t_mat>(POP_NUM_KIKF);
+		tl::submatrix_copy(rot_kf, rotx_kf, POP_KF_X, POP_KF_X);
+		A_div_kikf_trafo = ublas::prod(rot_kf, A_div_kikf_trafo);
+	}
 	// --------------------------------------------------------------------
 
 

@@ -73,6 +73,9 @@ struct CNParams
 	tl::t_angle_si<t_real_reso> sample_angles[3];
 	t_real_reso dsample_sense = 1.;
 
+	// vertical scattering in k_f: angle_kf = 90 deg
+	tl::t_angle_si<t_real_reso> angle_kf;
+
 	// collimators
 	tl::t_angle_si<t_real_reso> coll_h_pre_mono;
 	tl::t_angle_si<t_real_reso> coll_h_pre_sample;
@@ -83,9 +86,11 @@ struct CNParams
 	tl::t_angle_si<t_real_reso> coll_v_post_sample;
 	tl::t_angle_si<t_real_reso> coll_v_post_ana;
 
+	// scattering triangle
 	tl::t_wavenumber_si<t_real_reso> ki, kf, Q;
 	tl::t_energy_si<t_real_reso> E;
 
+	// angles
 	tl::t_angle_si<t_real_reso> thetaa, thetam;
 	tl::t_angle_si<t_real_reso> twotheta, thetas;
 
@@ -98,6 +103,7 @@ struct CNParams
 	std::shared_ptr<ReflCurve<t_real_reso>> mono_refl_curve;
 	std::shared_ptr<ReflCurve<t_real_reso>> ana_effic_curve;
 
+	// options
 	std::size_t flags = CALC_KI3 | CALC_KF3 | CALC_KI /*| CALC_KF*/ | CALC_MONKI;
 };
 
