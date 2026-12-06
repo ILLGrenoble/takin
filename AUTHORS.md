@@ -38,7 +38,7 @@ CONTRIBUTORS
 **Henrik Jacobsen**
   - active: 2026
   - contributions:
-    - bug report for the **pop** r0 factor.
+    - bug report for the *pop* r0 factor.
 
 
 **Jens Krüger**
