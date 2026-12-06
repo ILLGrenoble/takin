@@ -418,7 +418,7 @@ ResoResults calc_eck(const EckParams& eck)
 	length pos_z2 = eck.pos_z;
 
 	// vertical scattering in kf axis, formula from [eck20]
-	bool bKfVertical = (eck.angle_kf/rads > zero);
+	bool bKfVertical = (!tl::float_equal<t_real>(eck.angle_kf/rads, zero));
 	if(bKfVertical)
 	{
 		// rotation around x

@@ -708,7 +708,7 @@ vector_type remove_elem(const vector_type& vec, std::size_t iIdx)
 template<class matrix_type>
 matrix_type submatrix(const matrix_type& mat, std::size_t iRow, std::size_t iCol)
 {
-	matrix_type matret(mat.size1()-1, mat.size2()-1);
+	matrix_type matret(mat.size1() - 1, mat.size2() - 1);
 
 	for(std::size_t i=0, i0=0; i<mat.size1() && i0<matret.size1();)
 	{
@@ -732,8 +732,10 @@ matrix_type submatrix(const matrix_type& mat, std::size_t iRow, std::size_t iCol
  * create a submatrix
  */
 template<class matrix_type>
-matrix_type submatrix_wnd(const matrix_type& mat, std::size_t iSubRows, std::size_t iSubCols,
-	std::size_t iBeginRow = 0, std::size_t iBeginCol = 0)
+matrix_type submatrix_wnd(const matrix_type& mat,
+  std::size_t iSubRows, std::size_t iSubCols,
+	std::size_t iBeginRow = 0, std::size_t iBeginCol = 0,
+	bool transpose = false)
 {
 	matrix_type matret(iSubRows, iSubCols);
 
@@ -741,7 +743,23 @@ matrix_type submatrix_wnd(const matrix_type& mat, std::size_t iSubRows, std::siz
 		for(std::size_t j = 0; j < iSubCols; ++j)
 			matret(i, j) = mat(i + iBeginRow, j + iBeginCol);
 
+	if(transpose)
+		return tl::transpose(matret);
 	return matret;
+}
+
+
+/**
+ * set a submatrix
+ */
+template<class matrix_type>
+void set_submatrix_wnd(matrix_type& mat, const matrix_type& mat2,
+	std::size_t iBeginRow = 0, std::size_t iBeginCol = 0,
+	bool transpose = false)
+{
+	for(std::size_t i = 0; i < (transpose ? mat2.size2() : mat2.size1()); ++i)
+		for(std::size_t j = 0; j < (transpose ? mat2.size1() : mat2.size2()); ++j)
+			mat(i + iBeginRow, j + iBeginCol) = (transpose ? mat2(j, i) : mat2(i, j));
 }
 
 
@@ -1276,7 +1294,7 @@ bool is_centering_matrix(const t_mat& mat)
 		return false;
 
 	// left-upper 3x3 unit matrix?
-	if(!is_identity_matrix(submatrix(mat, iN-1, iN-1)))
+	if(!is_identity_matrix(submatrix(mat, iN - 1, iN - 1)))
 		return false;
 
 	// translation?
@@ -1311,9 +1329,9 @@ mat_type rotation_matrix(const vec_type& _vec, T angle)
 		c = std::cos(angle);
 	}
 
-	return (T(1) - c) * outer(vec, vec) +
-		c * unit_m(vec.size()) +
-		s * skew(vec);
+	return (T(1) - c) * outer<vec_type, mat_type>(vec, vec) +
+		c * unit_m<mat_type>(vec.size()) +
+		s * skew<mat_type>(vec);
 }
 
 

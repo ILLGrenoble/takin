@@ -194,21 +194,21 @@ ResoResults calc_pop(const PopParams& pop)
 		var_uniform * pop.sample_h * pop.sample_h / cm/cm });
 
 	// internal sample rotation
-	t_mat sample_obj_rot = tl::rotation_matrix_3d_z<t_mat>(pop.sample_rot_z/rads);
+	t_mat sample_obj_rot = tl::rotation_matrix_3d_z<t_mat>(pop.sample_rot_z / rads);
 	sample_dims = tl::transform<t_mat>(sample_dims, sample_obj_rot, true);
 
 	// without this rotation the sample x axis is not
 	// generally along Q, but the bisector of ki and kf
 	if(pop.bSampleInOrientedSys)
 	{
-		//t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>((-Q_vec0 + Q_bisector)/rads);
+		//t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>((-Q_vec0 + Q_bisector) / rads);
 		// sample rotation in the bisector system
-		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(sample_rot_z/rads - Q_vec0/rads);
+		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(sample_rot_z / rads - Q_vec0 / rads);
 		sample_dims = tl::transform<t_mat>(sample_dims, sample_rot, true);
 	}
 	else
 	{
-		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(sample_rot_z/rads);
+		t_mat sample_rot = tl::rotation_matrix_3d_z<t_mat>(sample_rot_z / rads);
 		sample_dims = tl::transform<t_mat>(sample_dims, sample_rot, true);
 	}
 
@@ -270,7 +270,7 @@ ResoResults calc_pop(const PopParams& pop)
 		return std::make_tuple(div_mono, div_sample);
 	};
 
-	t_mat A_div_kikf_trafo = ublas::zero_matrix<t_real>(POP_NUM_KIKF, POP_NUM_COMPS);
+	t_mat A_div_kikf_trafo = tl::zero_matrix(POP_NUM_KIKF, POP_NUM_COMPS);
 
 	auto div_ki = get_div_monosample(pop.ki*angs, cot_th_m);
 	A_div_kikf_trafo(POP_KI_X, POP_PREMONO_H) = std::get<0>(div_ki);
@@ -400,7 +400,7 @@ ResoResults calc_pop(const PopParams& pop)
 		return arr;
 	};
 
-	t_mat T_mosaic_trafo = ublas::zero_matrix<t_real>(POP_NUM_COORDS, POP_NUM_POS);
+	t_mat T_mosaic_trafo = tl::zero_matrix(POP_NUM_COORDS, POP_NUM_POS);
 
 	auto mono_mosaic_trafo = get_mosaic_trafo(
 		pop.dist_vsrc_mono, pop.dist_hsrc_mono, pop.dist_mono_sample,
@@ -458,7 +458,7 @@ ResoResults calc_pop(const PopParams& pop)
 		return arr;
 	};
 
-	t_mat D_geo_div_trafo = ublas::zero_matrix<t_real>(POP_NUM_COMPS, POP_NUM_POS);
+	t_mat D_geo_div_trafo = tl::zero_matrix(POP_NUM_COMPS, POP_NUM_POS);
 
 	auto mono_geo_trafo = get_geo_trafo(pop.dist_vsrc_mono,
 		pop.dist_hsrc_mono, pop.dist_mono_sample,
@@ -489,6 +489,39 @@ ResoResults calc_pop(const PopParams& pop)
 	D_geo_div_trafo(POP_POSTANA_V, POP_ANA_Z) = -sign_z*ana_geo_trafo[8];
 	D_geo_div_trafo(POP_POSTSAMPLE_V, POP_ANA_Z) = -sign_z*ana_geo_trafo[9];
 	D_geo_div_trafo(POP_POSTSAMPLE_V, POP_SAMPLE_Z) = -sign_z*ana_geo_trafo[10];
+	// --------------------------------------------------------------------
+
+
+	// --------------------------------------------------------------------
+	// vertical or out-of-plane scattering in kf, as in eck.cpp
+	// --------------------------------------------------------------------
+	bool bKfVertical = !tl::float_equal<t_real>(pop.angle_kf / rads, zero);
+	if(bKfVertical)
+	{
+		// rotation
+		t_mat rot_kf = tl::rotation_matrix(
+		  tl::cross_3(
+				tl::make_vec<t_vec>({ -s_th_s, c_th_s, zero }),
+				tl::make_vec<t_vec>({ zero, zero, one })),
+		  pop.angle_kf / rads);
+
+		// rotate T_mosaic_trafo
+		for(std::size_t idx : { POP_ANA_H, POP_ANA_V })
+			tl::set_submatrix_wnd<t_mat>(T_mosaic_trafo,
+				ublas::prod(rot_kf, tl::submatrix_wnd<t_mat>(T_mosaic_trafo, 1, 3, idx, POP_SAMPLE_X, true)),
+			  idx, POP_SAMPLE_X, true);
+
+		// rotate D_geo_div_trafo
+		for(std::size_t idx : { POP_POSTSAMPLE_H, POP_POSTSAMPLE_V })
+			tl::set_submatrix_wnd<t_mat>(D_geo_div_trafo,
+				ublas::prod(rot_kf, tl::submatrix_wnd<t_mat>(D_geo_div_trafo, 1, 3, idx, POP_SAMPLE_X, true)),
+			  idx, POP_SAMPLE_X, true);
+
+		// rotate A_div_kikf_trafo
+		rot_kf = tl::unit_m<t_mat>(POP_NUM_KIKF);
+		tl::submatrix_copy(rot_kf, tl::rotation_matrix_3d_x<t_mat>(pop.angle_kf / rads), POP_KF_X, POP_KF_X);
+		A_div_kikf_trafo = ublas::prod(rot_kf, A_div_kikf_trafo);
+	}
 	// --------------------------------------------------------------------
 
 
@@ -567,7 +600,7 @@ ResoResults calc_pop(const PopParams& pop)
 	// r0 intensity scaling factor and resolution volume calculation
 	// --------------------------------------------------------------------
 	res.reso *= sig2fwhm*sig2fwhm;  // convert back to sigmas
-	res.reso_v = ublas::zero_vector<t_real>(4);
+	res.reso_v = tl::zero_vector(4);
 	res.reso_s = 0.;
 
 	/*if(pop.dsample_sense < 0.)
@@ -637,7 +670,7 @@ ResoResults calc_pop(const PopParams& pop)
 	}
 
 	t_real sign_z_mon = one; //sign_z;
-	t_mat T_mono_mosaic_trafo = ublas::zero_matrix<t_real>(POP_MONO_V+1, POP_SAMPLE_Z+1);
+	t_mat T_mono_mosaic_trafo = tl::zero_matrix(POP_MONO_V + 1, POP_SAMPLE_Z + 1);
 	auto mon_mosaic_trafo = get_mosaic_trafo(
 		pop.dist_vsrc_mono, pop.dist_hsrc_mono,
 		dist_mono_monitor,  // monitor in sample position of calculation
@@ -652,7 +685,7 @@ ResoResults calc_pop(const PopParams& pop)
 	T_mono_mosaic_trafo(POP_MONO_V, POP_MONO_Z) = sign_z_mon*mon_mosaic_trafo[POP_MONO_Z];
 	T_mono_mosaic_trafo(POP_MONO_V, POP_SAMPLE_Z) = sign_z_mon*mon_mosaic_trafo[POP_SAMPLE_Z]; // -> 0?
 
-	t_mat D_mono_geo_div_trafo = ublas::zero_matrix<t_real>(POP_PRESAMPLE_V+1, POP_SAMPLE_Z+1);
+	t_mat D_mono_geo_div_trafo = tl::zero_matrix(POP_PRESAMPLE_V + 1, POP_SAMPLE_Z + 1);
 	auto mon_geo_trafo = get_geo_trafo(pop.dist_vsrc_mono,
 		pop.dist_hsrc_mono, dist_mono_monitor,  // monitor in sample position of calculation with "scattering" angle 0
 		s_th_m, c_th_m, zero, one);

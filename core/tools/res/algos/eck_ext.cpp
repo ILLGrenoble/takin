@@ -441,7 +441,7 @@ ResoResults calc_eck_ext(const EckParams& eck)
 	F = -F;  // thanks to M. Enderle for pointing this out
 
 	// vertical scattering in kf axis, formula from [eck20]
-	bool bKfVertical = (eck.angle_kf/rads > zero);
+	bool bKfVertical = (!tl::float_equal<t_real>(eck.angle_kf/rads, zero));
 	if(bKfVertical)
 	{
 		t_mat matTvert = tl::rotation_matrix_3d_x<t_mat>(-eck.angle_kf/rads);

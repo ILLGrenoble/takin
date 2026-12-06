@@ -90,6 +90,9 @@ struct PopParams : public CNParams
 	tl::t_length_si<t_real_reso> monitor_h;
 	tl::t_length_si<t_real_reso> monitor_thick;
 	tl::t_length_si<t_real_reso> dist_mono_monitor;
+
+	// vertical scattering in k_f: angle_kf = 90 deg
+	tl::t_angle_si<t_real_reso> angle_kf;
 };
 
 
