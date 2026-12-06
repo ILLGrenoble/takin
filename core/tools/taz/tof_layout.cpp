@@ -612,17 +612,22 @@ void TofLayoutScene::scaleChanged(t_real dTotalScale)
 void TofLayoutScene::mousePressEvent(QGraphicsSceneMouseEvent *pEvt)
 {
 	QGraphicsScene::mousePressEvent(pEvt);
-	emit nodeEvent(1);
+	emit nodeEvent(true);
 }
 
 
 void TofLayoutScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *pEvt)
 {
 	QGraphicsScene::mouseReleaseEvent(pEvt);
-	emit nodeEvent(0);
+	emit nodeEvent(false);
 }
 
 
+void TofLayoutScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *pEvt)
+{
+	QGraphicsScene::mouseDoubleClickEvent(pEvt);
+	emit nodeEvent(true);
+}
 // --------------------------------------------------------------------------------
 
 

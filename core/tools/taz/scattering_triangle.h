@@ -324,6 +324,7 @@ class ScatteringTriangleScene : public QGraphicsScene
 		virtual void mousePressEvent(QGraphicsSceneMouseEvent *pEvt) override;
 		virtual void mouseReleaseEvent(QGraphicsSceneMouseEvent *pEvt) override;
 		virtual void mouseMoveEvent(QGraphicsSceneMouseEvent *pEvt) override;
+		virtual void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *pEvt) override;
 
 		virtual void keyPressEvent(QKeyEvent *pEvt) override;
 		virtual void keyReleaseEvent(QKeyEvent *pEvt) override;

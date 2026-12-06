@@ -1561,6 +1561,8 @@ bool ScatteringTriangle::KeepAbsKiKf(t_real dQx, t_real dQy)
 		t_real dKi = ublas::norm_2(vecKi)/m_dScaleFactor;
 		t_real dKf = ublas::norm_2(vecKf)/m_dScaleFactor;
 		t_real dNewQ = ublas::norm_2(vecNewQ)/m_dScaleFactor;
+		if(dNewQ < g_dEps)
+			return 0;
 
 		bool bPosSense = m_scene.GetSampleSense();
 		t_real dAngKiQ = tl::get_angle_ki_Q(dKi/angs, dKf/angs, dNewQ/angs,
@@ -1819,7 +1821,7 @@ void ScatteringTriangleScene::mousePressEvent(QGraphicsSceneMouseEvent *pEvt)
 {
 	m_bMousePressed = true;
 	QGraphicsScene::mousePressEvent(pEvt);
-	emit nodeEvent(1);
+	emit nodeEvent(true);
 }
 
 
@@ -1827,7 +1829,15 @@ void ScatteringTriangleScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *pEvt)
 {
 	m_bMousePressed = false;
 	QGraphicsScene::mouseReleaseEvent(pEvt);
-	emit nodeEvent(0);
+	emit nodeEvent(false);
+}
+
+
+void ScatteringTriangleScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *pEvt)
+{
+	m_bMousePressed = true;
+	QGraphicsScene::mouseDoubleClickEvent(pEvt);
+	emit nodeEvent(true);
 }
 
 

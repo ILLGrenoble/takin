@@ -878,17 +878,22 @@ void TasLayoutScene::scaleChanged(t_real dTotalScale)
 void TasLayoutScene::mousePressEvent(QGraphicsSceneMouseEvent *pEvt)
 {
 	QGraphicsScene::mousePressEvent(pEvt);
-	emit nodeEvent(1);
+	emit nodeEvent(true);
 }
 
 
 void TasLayoutScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *pEvt)
 {
 	QGraphicsScene::mouseReleaseEvent(pEvt);
-	emit nodeEvent(0);
+	emit nodeEvent(false);
 }
 
 
+void TasLayoutScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *pEvt)
+{
+	QGraphicsScene::mouseDoubleClickEvent(pEvt);
+	emit nodeEvent(true);
+}
 // --------------------------------------------------------------------------------
 
 
