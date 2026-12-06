@@ -697,13 +697,13 @@
           <item row="1" column="1">
            <widget class="QCheckBox" name="checkUseKf">
             <property name="toolTip">
-             <string>Kf part of the kf/ki conversion factor from dynamical structure factor S(Q,E) to double-differential scattering cross-section.</string>
+             <string>Kf part of the kf/ki conversion factor from dynamical structure factor S(Q,E) to double-differential scattering cross-section. Not needed if the kf³ factor is enabled.</string>
             </property>
             <property name="text">
              <string>Use kf Factor</string>
             </property>
             <property name="checked">
-             <bool>true</bool>
+             <bool>false</bool>
             </property>
            </widget>
           </item>

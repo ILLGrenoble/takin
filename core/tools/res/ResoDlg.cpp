@@ -702,9 +702,8 @@ void ResoDlg::AlgoChanged()
 			strAlgo += "personal communication,<br>\n";
 			strAlgo += "2020.";
 
-			strAlgo += "<br><br><b>M. Enderle</b>,<br>\n";
-			strAlgo += "personal communication,<br>\n";
-			strAlgo += "2025.";
+			strAlgo += "<br><br><b>M. Enderle</b> and <b>T. Weber</b>,<br>\n";
+			strAlgo += "2025 - 2026.";
 			break;
 		}
 		case ResoAlgo::VIO:

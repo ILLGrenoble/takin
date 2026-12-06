@@ -79,7 +79,8 @@
 		<use_guide>1</use_guide>
 		<use_kf3>1</use_kf3>
 		<use_ki3>0</use_ki3>
-		<use_kfki>1</use_kfki>
+		<use_ki>1</use_ki>
+		<use_kf>0</use_kf>
 		<use_mon>1</use_mon>
 		<use_monki>1</use_monki>
 		<v_coll_after_sample>9999</v_coll_after_sample>
