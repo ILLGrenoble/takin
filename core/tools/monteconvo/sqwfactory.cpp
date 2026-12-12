@@ -85,7 +85,7 @@ static t_mapSqw g_mapSqw =
 			[](const std::string& strCfgFile) -> std::shared_ptr<SqwBase>
 			{ return std::make_shared<SqwKdTree>(strCfgFile.c_str()); },
 			"4D Nearest-Point Raster",
-			"This modules uses a 4-d nearest-point raster of the Form (h, k, l, E, S). "
+			"This model uses a 4-d nearest-point raster of the Form (h, k, l, E, S). "
 			"\n\nIt is based on querying a k-d tree for the nearest point, "
 			"so please make sure to include zeros around the dispersion branches."
 		}
@@ -95,7 +95,7 @@ static t_mapSqw g_mapSqw =
 			[](const std::string& strCfgFile) -> std::shared_ptr<SqwBase>
 			{ return std::make_shared<SqwTable1d>(strCfgFile.c_str()); },
 			"1D Nearest-Point Raster",
-			"This module uses a 1-d nearest-point raster of the Form (q, E, S). "
+			"This model uses a 1-d nearest-point raster of the Form (q, E, S). "
 			"\n\nIt is based on querying a k-d tree for the nearest point, "
 			"so please make sure to include zeros around the dispersion branches."
 		}
@@ -122,7 +122,7 @@ static t_mapSqw g_mapSqw =
 			[](const std::string& strCfgFile) -> std::shared_ptr<SqwBase>
 			{ return std::make_shared<SqwPhononSingleBranch>(strCfgFile.c_str()); },
 			"Simple Single-Branch Phonon Model",
-			"This module creates a simple sine-shaped dispersion for acoustic phonons."
+			"This model creates a simple sine-shaped dispersion for acoustic phonons."
 		}
 	},
 	{ "magnon", t_mapSqw::mapped_type
@@ -130,8 +130,8 @@ static t_mapSqw g_mapSqw =
 			[](const std::string& strCfgFile) -> std::shared_ptr<SqwBase>
 			{ return std::make_shared<SqwMagnon>(strCfgFile.c_str()); },
 			"Simple Magnon Model",
-			"This module creates simple ferromagnetic and antiferromagnetic dispersions. "
-			"\n\nPlease consider using the \"Magnetic Dynamics\" module instead for more advanced cases."
+			"This model creates simple ferromagnetic and antiferromagnetic dispersions. "
+			"\n\nPlease consider using the \"Magnetic Dynamics\" model instead for more advanced cases."
 		}
 	},
 	{ "elastic", t_mapSqw::mapped_type
@@ -216,7 +216,7 @@ std::shared_ptr<SqwBase> construct_sqw(const std::string& strName,
 		t_pfkt pFkt = std::get<0>(iter->second);
 		if(!pFkt)
 		{
-			tl::log_err("Invalid constructor function for S(Q, E) model.");
+			tl::log_err("Invalid constructor function for S(Q, E) module.");
 			return nullptr;
 		}
 
@@ -230,7 +230,7 @@ std::shared_ptr<SqwBase> construct_sqw(const std::string& strName,
 
 		if(!pFktNew || !pFktDel)
 		{
-			tl::log_err("Invalid constructor function for S(Q, E) model.");
+			tl::log_err("Invalid constructor function for S(Q, E) module.");
 			return nullptr;
 		}
 
@@ -249,7 +249,7 @@ std::shared_ptr<SqwBase> construct_sqw(const std::string& strName,
 			std::get<1>(iterExt->second).c_str(), iNumProcesses);
 	}
 
-	tl::log_err("No S(Q, E) model of name \"", strName, "\" found.");
+	tl::log_err("No S(Q, E) module of name \"", strName, "\" found.");
 	return nullptr;
 }
 

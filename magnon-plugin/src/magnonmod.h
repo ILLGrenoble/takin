@@ -124,6 +124,11 @@ class MagnonMod : public SqwBase
 		virtual void SetVars(const std::vector<t_var>&) override;
 		virtual bool SetVarIfAvail(const std::string& strKey, const std::string& strNewVal) override;
 
+		virtual void SetLattice(t_real a, t_real b, t_real c,
+			t_real alpha, t_real beta, t_real gamma,
+			t_real orient1_x, t_real orient1_y, t_real orient1_z,
+			t_real orient2_x, t_real orient2_y, t_real orient2_z) override;
+
 		virtual SqwBase* shallow_copy() const override;
 };
 

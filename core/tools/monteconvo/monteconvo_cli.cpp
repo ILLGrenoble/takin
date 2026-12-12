@@ -441,6 +441,9 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 		reso.SetLattice(scan.sample.a, scan.sample.b, scan.sample.c,
 			scan.sample.alpha, scan.sample.beta, scan.sample.gamma,
 			vec1, vec2);
+		pSqw->SetLattice(scan.sample.a, scan.sample.b, scan.sample.c,
+			scan.sample.alpha, scan.sample.beta, scan.sample.gamma,
+			vec1[0], vec1[1], vec1[2], vec2[0], vec2[1], vec2[2]);
 	}
 	else	// use crystal config file
 	{
@@ -696,7 +699,7 @@ static bool start_convo_2d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 		return false;
 
 	// load default model parameters from configuration
-	if(!load_sqw_params(pSqw.get(), xml, g_strXmlRoot+"monteconvo/"))
+	if(!load_sqw_params(pSqw.get(), xml, g_strXmlRoot + "monteconvo/"))
 		return false;
 
 

@@ -160,7 +160,7 @@ void ConvoDlg::StartSim1D(bool bForceDeferred, unsigned int seed)
 		const unsigned int iNumSampleSteps = spinSampleSteps->value();
 		const unsigned int iNumSteps = spinStepCnt->value();
 
-		bool bScanAxisFound = 0;
+		bool bScanAxisFound = false;
 		int iScanAxisIdx = 0;
 		std::string strScanVar = "";
 		std::vector<std::vector<t_real>> vecAxes;
@@ -210,6 +210,14 @@ void ConvoDlg::StartSim1D(bool bForceDeferred, unsigned int seed)
 		// -------------------------------------------------------------------------
 
 
+		if(m_pSqw == nullptr || !m_pSqw->IsOk())
+		{
+			//QMessageBox::critical(this, "Error", "No valid S(Q,E) model loaded.");
+			fktEnableButtons();
+			return;
+		}
+
+
 		if(bUseScan)	// get crystal definition from scan file
 		{
 			ublas::vector<t_real> vec1 =
@@ -220,6 +228,9 @@ void ConvoDlg::StartSim1D(bool bForceDeferred, unsigned int seed)
 			reso.SetLattice(m_scan.sample.a, m_scan.sample.b, m_scan.sample.c,
 				m_scan.sample.alpha, m_scan.sample.beta, m_scan.sample.gamma,
 				vec1, vec2);
+			m_pSqw->SetLattice(m_scan.sample.a, m_scan.sample.b, m_scan.sample.c,
+				m_scan.sample.alpha, m_scan.sample.beta, m_scan.sample.gamma,
+				vec1[0], vec1[1], vec1[2], vec2[0], vec2[1], vec2[2]);
 		}
 		else	// use crystal config file
 		{
@@ -243,13 +254,6 @@ void ConvoDlg::StartSim1D(bool bForceDeferred, unsigned int seed)
 		reso.SetKiFix(comboFixedK->currentIndex() == 0);
 		reso.SetKFix(spinKfix->value());
 		reso.SetOptimalFocus(get_reso_focus(comboFocMono->currentIndex(), comboFocAna->currentIndex()));
-
-		if(m_pSqw == nullptr || !m_pSqw->IsOk())
-		{
-			//QMessageBox::critical(this, "Error", "No valid S(Q,E) model loaded.");
-			fktEnableButtons();
-			return;
-		}
 
 
 		// meta data

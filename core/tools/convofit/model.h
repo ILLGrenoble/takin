@@ -96,7 +96,8 @@ protected:
 	protected: std::shared_ptr<t_sigFuncResult> m_psigFuncResult;
 	public: void AddFuncResultSlot(const t_sigFuncResult::slot_type& slot)
 	{
-		if(!m_psigFuncResult) m_psigFuncResult = std::make_shared<t_sigFuncResult>();
+		if(!m_psigFuncResult)
+			m_psigFuncResult = std::make_shared<t_sigFuncResult>();
 		m_psigFuncResult->connect(slot);
 	}
 
@@ -104,7 +105,8 @@ protected:
 	protected: std::shared_ptr<t_sigParamsChanged> m_psigParamsChanged;
 	public: void AddParamsChangedSlot(const t_sigParamsChanged::slot_type& slot)
 	{
-		if(!m_psigParamsChanged) m_psigParamsChanged = std::make_shared<t_sigParamsChanged>();
+		if(!m_psigParamsChanged)
+			m_psigParamsChanged = std::make_shared<t_sigParamsChanged>();
 		m_psigParamsChanged->connect(slot);
 	}
 	// -------------------------------------------------------------------------

@@ -199,3 +199,14 @@ void SqwBase::SetFitVars(const std::vector<t_var_fit>& vecFitVars)
 		}
 	}
 }
+
+
+/**
+ * sends crystal information to the module
+ */
+void SqwBase::SetLattice(t_real_reso /*a*/, t_real_reso /*b*/, t_real_reso /*c*/,
+	t_real_reso /*alpha*/, t_real_reso /*beta*/, t_real_reso /*gamma*/,
+	t_real_reso /*orient1_x*/, t_real_reso /*orient1_y*/, t_real_reso /*orient1_z*/,
+	t_real_reso /*orient2_x*/, t_real_reso /*orient2_y*/, t_real_reso /*orient2_z*/)
+{
+}

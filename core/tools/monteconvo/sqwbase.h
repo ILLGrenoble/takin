@@ -74,7 +74,7 @@ public:
 		return std::tuple<std::vector<t_real_reso>, std::vector<t_real_reso>>({}, {});
 	}
 
-	// S(Q,E) dynamical structure factor function which is queried for every mc point
+	// S(Q, E) dynamical structure factor function which is queried for every mc point
 	virtual t_real_reso operator()(
 		t_real_reso dh, t_real_reso dk, t_real_reso dl, t_real_reso dE) const = 0;
 
@@ -111,6 +111,12 @@ public:
 
 	virtual bool SetErrIfAvail(const std::string& strKey, const std::string& strNewErr);
 	virtual bool SetRangeIfAvail(const std::string& strKey, const std::string& strNewRange);
+
+	// sends crystal information to the module
+	virtual void SetLattice(t_real_reso a, t_real_reso b, t_real_reso c,
+		t_real_reso alpha, t_real_reso beta, t_real_reso gamma,
+		t_real_reso orient1_x, t_real_reso orient1_y, t_real_reso orient1_z,
+		t_real_reso orient2_x, t_real_reso orient2_y, t_real_reso orient2_z);
 
 	SqwBase() = default;
 	virtual ~SqwBase() = default;

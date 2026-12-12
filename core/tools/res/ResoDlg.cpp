@@ -549,7 +549,7 @@ void ResoDlg::SampleParamsChanged(const SampleParams& parms)
 		//m_vecOrient1 /= ublas::norm_2(m_vecOrient1);
 		//m_vecOrient2 /= ublas::norm_2(m_vecOrient2);
 
-		m_matB = tl::get_B(lattice, 1);
+		m_matB = tl::get_B(lattice, true);
 		m_matU = tl::get_U(m_vecOrient1, m_vecOrient2, &m_matB);
 		m_matUrlu = tl::get_U(m_vecOrient1, m_vecOrient2);
 		m_matUB = ublas::prod(m_matU, m_matB);
@@ -561,10 +561,10 @@ void ResoDlg::SampleParamsChanged(const SampleParams& parms)
 
 		for(auto* pmat : {&m_matB, &m_matU, &m_matUB, &m_matUBinv, &m_matUrlu, &m_matUinvrlu})
 		{
-			pmat->resize(4,4,1);
-			(*pmat)(3,0) = (*pmat)(3,1) = (*pmat)(3,2) = 0.;
-			(*pmat)(0,3) = (*pmat)(1,3) = (*pmat)(2,3) = 0.;
-			(*pmat)(3,3) = 1.;
+			pmat->resize(4, 4, 1);
+			(*pmat)(3, 0) = (*pmat)(3, 1) = (*pmat)(3, 2) = 0.;
+			(*pmat)(0, 3) = (*pmat)(1, 3) = (*pmat)(2, 3) = 0.;
+			(*pmat)(3, 3) = 1.;
 		}
 
 		m_bHasUB = bHasB && bHasU && bHasUrlu;

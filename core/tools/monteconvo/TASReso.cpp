@@ -133,8 +133,8 @@ bool TASReso::LoadLattice(const char* pcXmlFile, bool flip_coords)
 		dPlaneY2 = -dPlaneY2;
 	}
 
-	t_vec vec1 = tl::make_vec({dPlaneX0, dPlaneX1, dPlaneX2});
-	t_vec vec2 = tl::make_vec({dPlaneY0, dPlaneY1, dPlaneY2});
+	t_vec vec1 = tl::make_vec({ dPlaneX0, dPlaneX1, dPlaneX2 });
+	t_vec vec2 = tl::make_vec({ dPlaneY0, dPlaneY1, dPlaneY2 });
 
 	if(!SetLattice(a, b, c, alpha, beta, gamma, vec1, vec2))
 		return false;
@@ -485,7 +485,7 @@ bool TASReso::SetLattice(t_real a, t_real b, t_real c,
 {
 	tl::Lattice<t_real> latt(a, b, c, alpha, beta, gamma);
 
-	t_mat matB = tl::get_B(latt, 1);
+	t_mat matB = tl::get_B(latt, true);
 	t_mat matU = tl::get_U(vec1, vec2, &matB);
 	t_mat matUB = ublas::prod(matU, matB);
 
@@ -518,8 +518,8 @@ bool TASReso::SetLattice(t_real a, t_real b, t_real c,
 		pMat->resize(4, 4, 1);
 
 		for(int i0 = 0; i0 < 3; ++i0)
-			(*pMat)(i0,3) = (*pMat)(3,i0) = 0.;
-		(*pMat)(3,3) = 1.;
+			(*pMat)(i0, 3) = (*pMat)(3, i0) = 0.;
+		(*pMat)(3, 3) = 1.;
 	}
 
 	return true;
