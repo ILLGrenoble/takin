@@ -110,6 +110,8 @@ SqwJl::SqwJl(const std::string& strFile) : m_pmtx(std::make_shared<std::mutex>()
 	// import takin functions
 	m_pInit = reinterpret_cast<jl_value_t*>(
 		jl_get_global(jl_main_module, jl_symbol("TakinInit")));
+	m_pLattice = reinterpret_cast<jl_value_t*>(
+		jl_get_global(jl_main_module, jl_symbol("TakinLattice")));
 	m_pSqw = reinterpret_cast<jl_value_t*>(
 		jl_get_global(jl_main_module, jl_symbol("TakinSqw")));
 	m_pDisp = reinterpret_cast<jl_value_t*>(
@@ -124,6 +126,11 @@ SqwJl::SqwJl(const std::string& strFile) : m_pmtx(std::make_shared<std::mutex>()
 		tl::log_info("TakinInit function was found in \"", strFile, "\".");
 	else
 		tl::log_warn("No TakinInit function was found in \"", strFile, "\".");
+
+	if(m_pLattice)
+		tl::log_info("TakinLattice function was found in \"", strFile, "\".");
+	else
+		tl::log_warn("No TakinLattice function was found in \"", strFile, "\".");
 
 	if(m_pSqw)
 		tl::log_info("TakinSqw function was found in \"", strFile, "\".");
@@ -437,14 +444,56 @@ void SqwJl::SetVars(const std::vector<SqwBase::t_var>& vecVars)
 }
 
 
+/**
+ * inform script about the crystal lattice
+ */
+void SqwJl::SetLattice(t_real a, t_real b, t_real c,
+	t_real alpha, t_real beta, t_real gamma,
+	t_real orient1_x, t_real orient1_y, t_real orient1_z,
+	t_real orient2_x, t_real orient2_y, t_real orient2_z)
+{
+	if(!m_bOk)
+	{
+		tl::log_err("Julia interpreter has not initialised, cannot set crystal infos.");
+		return;
+	}
+
+	std::lock_guard<std::mutex> lock(*m_pmtx);
+
+	if(!m_pLattice)
+		return;
+
+	jl_value_t *pArgs[12] =
+	{
+		tl::jl_traits<t_real>::box(a),
+		tl::jl_traits<t_real>::box(b),
+		tl::jl_traits<t_real>::box(c),
+		tl::jl_traits<t_real>::box(alpha),
+		tl::jl_traits<t_real>::box(beta),
+		tl::jl_traits<t_real>::box(gamma),
+		tl::jl_traits<t_real>::box(orient1_x),
+		tl::jl_traits<t_real>::box(orient1_y),
+		tl::jl_traits<t_real>::box(orient1_z),
+		tl::jl_traits<t_real>::box(orient2_x),
+		tl::jl_traits<t_real>::box(orient2_y),
+		tl::jl_traits<t_real>::box(orient2_z),
+	};
+	jl_call((jl_value_t*)m_pLattice, pArgs, 12);
+
+	PrintExceptions();
+}
+
+
 SqwBase* SqwJl::shallow_copy() const
 {
 	SqwJl* pSqw = new SqwJl();
 	*static_cast<SqwBase*>(pSqw) = *static_cast<const SqwBase*>(this);
 
 	pSqw->m_pInit = this->m_pInit;
+	pSqw->m_pLattice = this->m_pLattice;
 	pSqw->m_pSqw = this->m_pSqw;
 	pSqw->m_pDisp = this->m_pDisp;
+	pSqw->m_pBackground = this->m_pBackground;
 	pSqw->m_pmtx = this->m_pmtx;
 
 	return pSqw;

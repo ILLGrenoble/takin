@@ -49,7 +49,7 @@ protected:
 	mutable std::shared_ptr<std::mutex> m_pmtx;
 
 	py::object m_sys, m_os, m_mod;
-	py::object m_Sqw, m_background, m_disp, m_Init;
+	py::object m_Sqw, m_Background, m_Disp, m_Init, m_Lattice;
 
 	// filter variables that don't start with the given prefix
 	std::string m_strVarPrefix = "g_";
@@ -66,6 +66,11 @@ public:
 
 	virtual std::vector<SqwBase::t_var> GetVars() const override;
 	virtual void SetVars(const std::vector<SqwBase::t_var>&) override;
+
+	virtual void SetLattice(t_real_reso a, t_real_reso b, t_real_reso c,
+		t_real_reso alpha, t_real_reso beta, t_real_reso gamma,
+		t_real_reso orient1_x, t_real_reso orient1_y, t_real_reso orient1_z,
+		t_real_reso orient2_x, t_real_reso orient2_y, t_real_reso orient2_z) override;
 
 	virtual SqwBase* shallow_copy() const override;
 

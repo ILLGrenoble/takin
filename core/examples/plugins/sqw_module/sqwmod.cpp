@@ -5,7 +5,7 @@
  * @license GPLv2
  */
 
-// g++ -std=c++11 -I. -shared -fPIC -o plugins/sqwmod.so examples/plugins/sqw_module/sqwmod.cpp tools/monteconvo/sqwbase.cpp tlibs/log/log.cpp
+// g++ -std=c++17 -I. -I/opt/homebrew/include -shared -fPIC -o plugins/sqwmod.so examples/plugins/sqw_module/sqwmod.cpp tools/monteconvo/sqwbase.cpp tlibs/log/log.cpp
 
 #include "sqwmod.h"
 
@@ -135,6 +135,17 @@ bool SqwMod::SetVarIfAvail(const std::string& strKey, const std::string& strNewV
 	return SqwBase::SetVarIfAvail(strKey, strNewVal);
 }
 
+
+void SqwMod::SetLattice(t_real a, t_real b, t_real c,
+	t_real alpha, t_real beta, t_real gamma,
+	t_real orient1_x, t_real orient1_y, t_real orient1_z,
+	t_real orient2_x, t_real orient2_y, t_real orient2_z)
+{
+	tl::log_info("Lattice: a = ", a, ", b = ", b, ", c = ", c,
+		", alpha = ", tl::r2d(alpha), ", beta = ", tl::r2d(beta), ", gamma = ", tl::r2d(gamma), ".");
+	tl::log_info("Plane: [ ", orient1_x, ", ", orient1_y, ", ", orient1_z, " ], "
+		"[ ", orient2_x, ", ", orient2_y, ", ", orient2_z, " ].");
+}
 
 
 // ----------------------------------------------------------------------------

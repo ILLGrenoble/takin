@@ -58,6 +58,7 @@ using t_real = t_real_reso;
 
 template<class t_ch=char>
 using t_sh_str_alloc_gen = ipr::allocator<t_ch, ipr::managed_shared_memory::segment_manager>;
+
 template<class t_ch=char>
 using t_sh_str_gen = ipr::basic_string<t_ch, std::char_traits<t_ch>, t_sh_str_alloc_gen<t_ch>>;
 
@@ -214,6 +215,7 @@ enum class ProcMsgTypes
 	QUIT,
 	NOP,
 
+	LATTICE,
 	DISP,
 	SQW,
 	BCK,
@@ -229,7 +231,7 @@ struct ProcMsg
 {
 	ProcMsgTypes ty = ProcMsgTypes::NOP;
 
-	t_real dParam1, dParam2, dParam3, dParam4;
+	t_real dParams[4];
 	t_real dRet;
 	bool bRet;
 };
@@ -304,21 +306,47 @@ static void child_proc(ipr::message_queue& msgToParent, ipr::message_queue& msgF
 			case ProcMsgTypes::DISP:	// dispersion
 			{
 				msgRet.ty = msg.ty;
-				disp_to_str(*pPars, pSqw->disp(msg.dParam1, msg.dParam2, msg.dParam3));
+				disp_to_str(*pPars, pSqw->disp(msg.dParams[0], msg.dParams[1], msg.dParams[2]));
 				msg_send(msgToParent, msgRet);
 				break;
 			}
 			case ProcMsgTypes::SQW:		// structure factor
 			{
 				msgRet.ty = msg.ty;
-				msgRet.dRet = pSqw->operator()(msg.dParam1, msg.dParam2, msg.dParam3, msg.dParam4);
+				msgRet.dRet = pSqw->operator()(msg.dParams[0], msg.dParams[1], msg.dParams[2], msg.dParams[3]);
 				msg_send(msgToParent, msgRet);
 				break;
 			}
 			case ProcMsgTypes::BCK:		// background
 			{
 				msgRet.ty = msg.ty;
-				msgRet.dRet = pSqw->GetBackground(msg.dParam1, msg.dParam2, msg.dParam3, msg.dParam4);
+				msgRet.dRet = pSqw->GetBackground(msg.dParams[0], msg.dParams[1], msg.dParams[2], msg.dParams[3]);
+				msg_send(msgToParent, msgRet);
+				break;
+			}
+			case ProcMsgTypes::LATTICE:		// lattice
+			{
+				msgRet.ty = msg.ty;
+
+				t_real a = msg.dParams[0];
+				t_real b = msg.dParams[1];
+				t_real c = msg.dParams[2];
+				t_real alpha = msg.dParams[3];
+
+				msg = msg_recv(msgFromParent);
+				t_real beta = msg.dParams[0];
+				t_real gamma = msg.dParams[1];
+				t_real v1x = msg.dParams[2];
+				t_real v1y = msg.dParams[3];
+
+				msg = msg_recv(msgFromParent);
+				t_real v1z = msg.dParams[0];
+				t_real v2x = msg.dParams[1];
+				t_real v2y = msg.dParams[2];
+				t_real v2z = msg.dParams[3];
+
+				pSqw->SetLattice(a, b, c, alpha, beta, gamma, v1x, v1y, v1z, v2x, v2y, v2z);
+
 				msg_send(msgToParent, msgRet);
 				break;
 			}
@@ -610,9 +638,9 @@ SqwProc<t_sqw>::disp(t_real dh, t_real dk, t_real dl) const
 	{
 		ProcMsg msg;
 		msg.ty = ProcMsgTypes::DISP;
-		msg.dParam1 = dh;
-		msg.dParam2 = dk;
-		msg.dParam3 = dl;
+		msg.dParams[0] = dh;
+		msg.dParams[1] = dk;
+		msg.dParams[2] = dl;
 		msg_send(*m_pmsgOut[iChild], msg);
 
 		t_sh_str *pPars = static_cast<t_sh_str*>(m_pSharedPars[iChild]);
@@ -650,10 +678,10 @@ t_real SqwProc<t_sqw>::operator()(t_real dh, t_real dk, t_real dl, t_real dE) co
 	{
 		ProcMsg msg;
 		msg.ty = ProcMsgTypes::SQW;
-		msg.dParam1 = dh;
-		msg.dParam2 = dk;
-		msg.dParam3 = dl;
-		msg.dParam4 = dE;
+		msg.dParams[0] = dh;
+		msg.dParams[1] = dk;
+		msg.dParams[2] = dl;
+		msg.dParams[3] = dE;
 		msg_send(*m_pmsgOut[iChild], msg);
 
 		ProcMsg msgS = msg_recv(*m_pmsgIn[iChild]);
@@ -689,10 +717,10 @@ t_real SqwProc<t_sqw>::GetBackground(t_real dh, t_real dk, t_real dl, t_real dE)
 	{
 		ProcMsg msg;
 		msg.ty = ProcMsgTypes::BCK;
-		msg.dParam1 = dh;
-		msg.dParam2 = dk;
-		msg.dParam3 = dl;
-		msg.dParam4 = dE;
+		msg.dParams[0] = dh;
+		msg.dParams[1] = dk;
+		msg.dParams[2] = dl;
+		msg.dParams[3] = dE;
 		msg_send(*m_pmsgOut[iChild], msg);
 
 		ProcMsg msgBck = msg_recv(*m_pmsgIn[iChild]);
@@ -724,7 +752,7 @@ bool SqwProc<t_sqw>::IsOk() const
 		return false;
 
 	// check all sub-processes
-	for(unsigned int iChild=0; iChild<m_iNumChildProcesses; ++iChild)
+	for(unsigned int iChild = 0; iChild < m_iNumChildProcesses; ++iChild)
 	{
 		std::lock_guard<std::mutex> lock(*m_pmtx[iChild]);
 
@@ -774,7 +802,7 @@ void SqwProc<t_sqw>::SetVars(const std::vector<SqwBase::t_var>& vecVars)
 		return;
 
 	// set the same variables for all child-processes
-	for(unsigned int iChild=0; iChild<m_iNumChildProcesses; ++iChild)
+	for(unsigned int iChild = 0; iChild < m_iNumChildProcesses; ++iChild)
 	{
 		std::lock_guard<std::mutex> lock(*m_pmtx[iChild]);
 
@@ -788,6 +816,50 @@ void SqwProc<t_sqw>::SetVars(const std::vector<SqwBase::t_var>& vecVars)
 		ProcMsg msgRet = msg_recv(*m_pmsgIn[iChild]);
 		if(!msgRet.bRet)
 			tl::log_err("Could not set variables for child process ", iChild, ".");
+	}
+}
+
+
+/**
+ * set crystal lattice and scattering plane
+ */
+template<class t_sqw>
+void SqwProc<t_sqw>::SetLattice(t_real a, t_real b, t_real c,
+	t_real alpha, t_real beta, t_real gamma,
+	t_real orient1_x, t_real orient1_y, t_real orient1_z,
+	t_real orient2_x, t_real orient2_y, t_real orient2_z)
+{
+	if(!m_bOk)
+		return;
+
+	// set the lattice for all child-processes
+	for(unsigned int iChild = 0; iChild < m_iNumChildProcesses; ++iChild)
+	{
+		std::lock_guard<std::mutex> lock(*m_pmtx[iChild]);
+
+		t_sh_str *pPars = static_cast<t_sh_str*>(m_pSharedPars[iChild]);
+
+		ProcMsg msg;
+		msg.ty = ProcMsgTypes::LATTICE;
+		msg.dParams[0] = a;
+		msg.dParams[1] = b;
+		msg.dParams[2] = c;
+		msg.dParams[3] = alpha;
+		msg_send(*m_pmsgOut[iChild], msg);
+		msg.dParams[0] = beta;
+		msg.dParams[1] = gamma;
+		msg.dParams[2] = orient1_x;
+		msg.dParams[3] = orient1_y;
+		msg_send(*m_pmsgOut[iChild], msg);
+		msg.dParams[0] = orient1_z;
+		msg.dParams[1] = orient2_x;
+		msg.dParams[2] = orient2_y;
+		msg.dParams[3] = orient2_z;
+		msg_send(*m_pmsgOut[iChild], msg);
+
+		ProcMsg msgRet = msg_recv(*m_pmsgIn[iChild]);
+		if(!msgRet.bRet)
+			tl::log_err("Could not set lattice infos for child process ", iChild, ".");
 	}
 }
 

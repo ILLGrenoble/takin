@@ -132,13 +132,18 @@ SqwPy::SqwPy(const std::string& strFile) : m_pmtx(std::make_shared<std::mutex>()
 				tl::log_warn("Python script has no TakinInit function.");
 			}
 
+			if(moddict.has_key("TakinLattice"))
+				m_Lattice = moddict["TakinLattice"];
+			else
+				tl::log_warn("Python script has no TakinLattice function.");
+
 			if(moddict.has_key("TakinDisp"))
-				m_disp = moddict["TakinDisp"];
+				m_Disp = moddict["TakinDisp"];
 			else
 				tl::log_warn("Python script has no TakinDisp function.");
 
 			if(moddict.has_key("TakinBackground"))
-				m_background = moddict["TakinBackground"];
+				m_Background = moddict["TakinBackground"];
 			else
 				tl::log_warn("Python script has no TakinBackground function.");
 		}
@@ -179,9 +184,9 @@ std::tuple<std::vector<t_real>, std::vector<t_real>>
 
 	try
 	{
-		if(!!m_disp)
+		if(!!m_Disp)
 		{
-			py::object lst = m_disp(dh, dk, dl);
+			py::object lst = m_Disp(dh, dk, dl);
 			py::stl_input_iterator<py::object> iterLst(lst);
 			py::stl_input_iterator<py::object> endLst;
 
@@ -257,8 +262,8 @@ t_real SqwPy::GetBackground(t_real dh, t_real dk, t_real dl, t_real dE) const
 	std::lock_guard<std::mutex> lock(*m_pmtx);
 	try
 	{
-		if(!!m_background)
-			return py::extract<t_real>(m_background(dh, dk, dl, dE));
+		if(!!m_Background)
+			return py::extract<t_real>(m_Background(dh, dk, dl, dE));
 	}
 	catch(const py::error_already_set& ex)
 	{
@@ -401,6 +406,37 @@ void SqwPy::SetVars(const std::vector<SqwBase::t_var>& vecVars)
 }
 
 
+/**
+ * inform script about the crystal lattice
+ */
+void SqwPy::SetLattice(t_real a, t_real b, t_real c,
+	t_real alpha, t_real beta, t_real gamma,
+	t_real orient1_x, t_real orient1_y, t_real orient1_z,
+	t_real orient2_x, t_real orient2_y, t_real orient2_z)
+{
+	if(!m_bOk)
+	{
+		tl::log_err("Interpreter has not initialised, cannot set crystal infos.");
+		return;
+	}
+
+	std::lock_guard<std::mutex> lock(*m_pmtx);
+	try
+	{
+		if(!m_Lattice)
+			return;
+		m_Lattice(a, b, c, alpha, beta, gamma,
+			orient1_x, orient1_y, orient1_z,
+			orient2_x, orient2_y, orient2_z);
+	}
+	catch(const py::error_already_set& ex)
+	{
+		PyErr_Print();
+		PyErr_Clear();
+	}
+}
+
+
 SqwBase* SqwPy::shallow_copy() const
 {
 	SqwPy* pSqw = new SqwPy();
@@ -412,8 +448,9 @@ SqwBase* SqwPy::shallow_copy() const
 	pSqw->m_mod = this->m_mod;
 	pSqw->m_Sqw = this->m_Sqw;
 	pSqw->m_Init = this->m_Init;
-	pSqw->m_disp = this->m_disp;
-	pSqw->m_background = this->m_background;
+	pSqw->m_Lattice = this->m_Lattice;
+	pSqw->m_Disp = this->m_Disp;
+	pSqw->m_Background = this->m_Background;
 
 	return pSqw;
 }

@@ -41,6 +41,7 @@ protected:
 	mutable std::shared_ptr<std::mutex> m_pmtx;
 
 	/*jl_function_t*/ void *m_pInit = nullptr;
+	/*jl_function_t*/ void *m_pLattice = nullptr;
 	/*jl_function_t*/ void *m_pSqw = nullptr;
 	/*jl_function_t*/ void *m_pDisp = nullptr;
 	/*jl_function_t*/ void *m_pBackground = nullptr;
@@ -66,6 +67,11 @@ public:
 
 	virtual std::vector<SqwBase::t_var> GetVars() const override;
 	virtual void SetVars(const std::vector<SqwBase::t_var>&) override;
+
+	virtual void SetLattice(t_real_reso a, t_real_reso b, t_real_reso c,
+		t_real_reso alpha, t_real_reso beta, t_real_reso gamma,
+		t_real_reso orient1_x, t_real_reso orient1_y, t_real_reso orient1_z,
+		t_real_reso orient2_x, t_real_reso orient2_y, t_real_reso orient2_z) override;
 
 	virtual SqwBase* shallow_copy() const override;
 

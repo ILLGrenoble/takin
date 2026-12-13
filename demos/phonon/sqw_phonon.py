@@ -121,6 +121,19 @@ def TakinInit():
 
 
 #
+# function to pass the crystal lattice and orientation from Takin to the script
+#
+def TakinLattice(a, b, c, alpha, beta, gamma,
+	plane1x, plane1y, plane1z,
+	plane2x, plane2y, plane2z):
+	pass
+	#print("Lattice: a=%.2f, b=%.2f, c=%.2f, alpha=%.2f, beta=%.2f, gamma=%.2f." % 
+	#	(a, b, c, alpha/m.pi*180., beta/m.pi*90., gamma/m.pi*90.))
+	#print("Scattering plane: a=[%.2f, %.2f, %.2f], b=[%.2f, %.2f, %.2f]." % 
+	#	(plane1x, plane1y, plane1z, plane2x, plane2y, plane2z))
+
+
+#
 # dispersion E(Q) and weight factor (optional)
 #
 def TakinDisp(h, k, l):
@@ -171,6 +184,16 @@ def TakinSqw(h, k, l, E):
 	except ZeroDivisionError:
 		return 0.
 
+
+#
+# background function, called for every nominal (Q, E), not convoluted (optional)
+#
+def TakinBackground(h, k, l, E):
+	try:
+#		print("h={0}, k={1}, l={2}, E={3}".format(h,k,l,E))
+		return 0.
+	except ZeroDivisionError:
+		return 0.
 # -----------------------------------------------------------------------------
 
 
