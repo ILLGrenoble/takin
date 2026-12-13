@@ -126,11 +126,11 @@ def TakinInit():
 def TakinLattice(a, b, c, alpha, beta, gamma,
 	plane1x, plane1y, plane1z,
 	plane2x, plane2y, plane2z):
-	pass
 	#print("Lattice: a=%.2f, b=%.2f, c=%.2f, alpha=%.2f, beta=%.2f, gamma=%.2f." % 
 	#	(a, b, c, alpha/m.pi*180., beta/m.pi*90., gamma/m.pi*90.))
 	#print("Scattering plane: a=[%.2f, %.2f, %.2f], b=[%.2f, %.2f, %.2f]." % 
 	#	(plane1x, plane1y, plane1z, plane2x, plane2y, plane2z))
+	return
 
 
 #
