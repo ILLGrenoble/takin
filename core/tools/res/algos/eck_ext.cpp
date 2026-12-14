@@ -1,11 +1,12 @@
 /**
- * implementation of an extended version of the Eckold-Sobolev method by Mechthild and me (see [end25])
+ * implementation of an extended version of the Eckold-Sobolev method by Mechthild and me (see [end25, end25b])
  *
  * @author Tobias Weber <tweber@ill.fr>
  * @date mar-2025
  * @license GPLv2
  *
- * @desc for extended algorithm: [end25] M. Enderle, personal communication (24/apr/2025)
+ * @desc for extended algorithm: [end25] M. Enderle, personal communication (24/apr/2025).
+ * @desc for extended algorithm: [end25b] M. Enderle and T. Weber, ICNS 2025, Copenhagen (10/jul/2025).
  * @desc for original algorithm: [eck14] G. Eckold and O. Sobolev, NIM A 752, pp. 54-64 (2014), doi: 10.1016/j.nima.2014.03.019
  * @desc for vertical scattering modification: [eck20] G. Eckold, personal communication, 2020.
  * @desc for alternate R0 normalisation: [mit84] P. W. Mitchell, R. A. Cowley and S. A. Higgins, Acta Cryst. Sec A, 40(2), 152-160 (1984), doi: 10.1107/S0108767384000325
