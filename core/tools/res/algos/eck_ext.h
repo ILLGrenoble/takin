@@ -1,11 +1,12 @@
 /**
- * implementation of an extended version of the Eckold-Sobolev method by Mechthild and me (see [end25])
+ * implementation of an extended version of the Eckold-Sobolev method by Mechthild and me (see [end25, end25b])
  *
  * @author Tobias Weber <tweber@ill.fr>
  * @date mar-2025
  * @license GPLv2
  *
- * @desc for extended algorithm: [end25] M. Enderle, personal communication (17/feb/2025)
+ * @desc for extended algorithm: [end25] M. Enderle, personal communication (17/feb/2025).
+ * @desc for extended algorithm: [end25b] M. Enderle and T. Weber, ICNS 2025, Copenhagen (10/jul/2025).
  * @desc for original algorithm: [eck14] G. Eckold and O. Sobolev, NIM A 752, pp. 54-64 (2014), doi: 10.1016/j.nima.2014.03.019
  *
  * ----------------------------------------------------------------------------
