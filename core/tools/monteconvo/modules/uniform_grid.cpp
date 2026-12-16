@@ -317,5 +317,7 @@ SqwBase* SqwUniformGrid::shallow_copy() const
 	pMod->m_lstep = this->m_lstep;
 	pMod->m_lsize = this->m_lsize;
 
+	pMod->m_bOk = this->m_bOk;
+
 	return pMod;
 }

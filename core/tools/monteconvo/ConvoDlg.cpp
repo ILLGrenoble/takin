@@ -485,6 +485,7 @@ ConvoDlg::ConvoDlg(QWidget* pParent, QSettings* pSett)
 
 ConvoDlg::~ConvoDlg()
 {
+	Stop();
 	WaitForThread();
 
 	if(m_pSqwParamDlg)

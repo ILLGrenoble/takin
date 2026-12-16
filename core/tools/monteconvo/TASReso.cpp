@@ -222,13 +222,13 @@ bool TASReso::LoadRes(const char* pcXmlFile)
 	if(strMonoRefl != "")
 	{
 		m_reso.mono_refl_curve = std::make_shared<ReflCurve<t_real_reso>>(strMonoRefl, &vecRelDirs);
-		if(!m_reso.mono_refl_curve)
+		if(!*m_reso.mono_refl_curve)
 			tl::log_err("Cannot load mono reflectivity file \"", strMonoRefl, "\".");
 	}
 	if(strAnaEffic != "")
 	{
 		m_reso.ana_effic_curve = std::make_shared<ReflCurve<t_real_reso>>(strAnaEffic, &vecRelDirs);
-		if(!m_reso.ana_effic_curve)
+		if(!*m_reso.ana_effic_curve)
 			tl::log_err("Cannot load ana reflectivity file \"", strAnaEffic, "\".");
 	}
 

@@ -245,7 +245,7 @@ std::tuple<std::vector<t_real>, std::vector<t_real>>
 		jl_array_t *pEW = reinterpret_cast<jl_array_t*>(
 			jl_call((jl_value_t*)m_pDisp, phkl, 3));
 
-		if(jl_array_len(pEW) != 2)
+		if(!pEW || jl_array_len(pEW) != 2)
 		{
 			tl::log_err("TakinDisp has to return [arrEnergies, arrWeights].");
 			return std::make_tuple(vecE, vecW);
@@ -298,7 +298,10 @@ t_real SqwJl::operator()(t_real dh, t_real dk, t_real dl, t_real dE) const
 	jl_value_t *pSqw = jl_call((jl_value_t*)m_pSqw, phklE, 4);
 
 	PrintExceptions();
-	return t_real(tl::jl_traits<t_real>::unbox(pSqw));
+	if(pSqw)
+		return t_real(tl::jl_traits<t_real>::unbox(pSqw));
+
+	return t_real(0);
 }
 
 
@@ -326,8 +329,8 @@ t_real SqwJl::GetBackground(t_real dh, t_real dk, t_real dl, t_real dE) const
 			tl::jl_traits<t_real>::box(dE)
 		};
 		jl_value_t *pVal = jl_call((jl_value_t*)m_pBackground, phklE, 4);
-
-		val = t_real(tl::jl_traits<t_real>::unbox(pVal));
+		if(pVal)
+			val = t_real(tl::jl_traits<t_real>::unbox(pVal));
 	}
 
 	PrintExceptions();

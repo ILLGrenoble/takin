@@ -56,6 +56,12 @@ public:
 		return m_pDelegate->operator()(dh, dk, dl, dE);
 	}
 
+	virtual t_real_reso GetBackground(
+		t_real_reso dh, t_real_reso dk, t_real_reso dl, t_real_reso dE) const override
+	{
+		return m_pDelegate->GetBackground(dh, dk, dl, dE);
+	}
+
 	virtual bool IsOk() const override
 	{
 		return m_pDelegate->IsOk();
@@ -77,6 +83,16 @@ public:
 		m_pDelegate->SetVars(vars);
 	}
 
+	virtual bool SetErrIfAvail(const std::string& strKey, const std::string& strNewErr) override
+	{
+		return m_pDelegate->SetErrIfAvail(strKey, strNewErr);
+	}
+
+	virtual bool SetRangeIfAvail(const std::string& strKey, const std::string& strNewRange) override
+	{
+		return m_pDelegate->SetRangeIfAvail(strKey, strNewRange);
+	}
+
 	virtual void InitFitVars(const std::vector<t_var_fit>& vecFit) override
 	{
 		m_pDelegate->InitFitVars(vecFit);
@@ -86,6 +102,17 @@ public:
 	{
 		return m_pDelegate->SetVarIfAvail(strKey, strNewVal);
 	}
+
+
+	virtual void SetLattice(t_real_reso a, t_real_reso b, t_real_reso c,
+		t_real_reso alpha, t_real_reso beta, t_real_reso gamma,
+		t_real_reso orient1_x, t_real_reso orient1_y, t_real_reso orient1_z,
+		t_real_reso orient2_x, t_real_reso orient2_y, t_real_reso orient2_z) override
+	{
+		m_pDelegate->SetLattice(a, b, c, alpha, beta, gamma,
+			orient1_x, orient1_y, orient1_z, orient2_x, orient2_y, orient2_z);
+	}
+
 
 	virtual const SqwBase& operator=(const SqwBase& sqw) override
 	{

@@ -163,6 +163,12 @@ SqwBase* SqwTable1d::shallow_copy() const
 
 	pTab->m_dat = m_dat;
 	pTab->m_kd = m_kd;
+	pTab->m_G[0] = m_G[0];
+	pTab->m_G[1] = m_G[1];
+	pTab->m_G[2] = m_G[2];
+	pTab->m_qcol = m_qcol;
+	pTab->m_Ecol = m_Ecol;
+	pTab->m_Scol = m_Scol;
 
 	return pTab;
 }

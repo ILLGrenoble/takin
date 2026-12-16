@@ -257,7 +257,7 @@ static ConvoConfig load_config(const tl::Prop<std::string>& xml)
 		if(algo_idx)
 			cfg.algo = ResoAlgo(*algo_idx + 1);
 		else
-			tl::log_err("Unknown algorithm index selected: ", *algo_idx, ".");
+			tl::log_err("No algorithm index found.");
 	}
 
 	return cfg;
@@ -556,9 +556,13 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 						dhklE_mean[i] += vecHKLE[i];
 				}
 
+				// normalise to mc neutron count
 				dS /= t_real(cfg.neutron_count*cfg.sample_step_count);
 				for(int i = 0; i < 4; ++i)
 					dhklE_mean[i] /= t_real(cfg.neutron_count*cfg.sample_step_count);
+
+				// add background
+				dS += pSqw->GetBackground(dCurH, dCurK, dCurL, dCurE);
 
 				dS *= localreso.GetResoResults().dR0 * localreso.GetR0Scale();
 				//if(localreso.GetResoParams().flags & CALC_RESVOL)
@@ -581,7 +585,8 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 		}
 
 		std::pair<bool, t_real> pairS = fut.get();
-		if(!pairS.first) break;
+		if(!pairS.first)
+			break;
 		t_real dS = pairS.second;
 		if(tl::is_nan_or_inf(dS))
 		{
@@ -638,6 +643,7 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 		std::vector<t_real> vecSFuncY;
 		vecSFuncY.reserve(iNumScanPts);
 
+		bool chi2_ok = true;
 		for(std::size_t iScanPt = 0; iScanPt < iNumScanPts; ++iScanPt)
 		{
 			const ScanPoint& pt = scan.vecPoints[iScanPt];
@@ -662,6 +668,13 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 			}
 
 			// add the scaled S value from the closest point
+			if(iMinIdx >= vecScaledS.size())
+			{
+				tl::log_err("Invalid index ", iMinIdx, " in chi^2 calculation. ",
+					"Number of points: ", vecScaledS.size(), ".");
+				chi2_ok = false;
+				break;
+			}
 			vecSFuncY.push_back(vecScaledS[iMinIdx]);
 		}
 
@@ -671,7 +684,8 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 
 		// output
 		std::ofstream ofstrAutosave(strAutosave, std::ios_base::app);
-		ofstrAutosave << "# chi^2: " << tChi2 << std::endl;
+		if(chi2_ok)
+			ofstrAutosave << "# chi^2: " << tChi2 << std::endl;
 	}
 
 
@@ -1237,8 +1251,9 @@ int monteconvo_main(int argc, char** argv)
 	catch(const std::exception& ex)
 	{
 		tl::log_crit(ex.what());
+		return -1;
 	}
 
-    return 0;
+	return 0;
 }
 // ----------------------------------------------------------------------------

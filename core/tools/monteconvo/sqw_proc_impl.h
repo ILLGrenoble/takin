@@ -233,7 +233,7 @@ struct ProcMsg
 
 	t_real dParams[4];
 	t_real dRet;
-	bool bRet;
+	bool bRet = false;
 };
 
 
@@ -347,6 +347,7 @@ static void child_proc(ipr::message_queue& msgToParent, ipr::message_queue& msgF
 
 				pSqw->SetLattice(a, b, c, alpha, beta, gamma, v1x, v1y, v1z, v2x, v2y, v2z);
 
+				msgRet.bRet = true;
 				msg_send(msgToParent, msgRet);
 				break;
 			}

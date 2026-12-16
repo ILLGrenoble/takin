@@ -64,7 +64,7 @@ int main(int argc, char** argv)
 	dlg.setWindowFlags(Qt::Window);
 
 	// find arguments
-	int iNextValidOption = -1;
+	int iNextValidOption = 0;
 	for(int iArg = 1; iArg < argc; ++iArg)
 	{
 		std::string strArg = argv[iArg];
@@ -72,11 +72,11 @@ int main(int argc, char** argv)
 		// max. number of threads
 		if(strArg == "-t" && iArg+1 < argc)
 		{
-			std::string strVal = argv[iArg+1];
+			std::string strVal = argv[iArg + 1];
 
 			g_iMaxThreads = tl::str_to_var<int>(strVal);
 			++iArg;
-			iNextValidOption = iArg+1;
+			iNextValidOption = iArg + 1;
 		}
 	}
 
