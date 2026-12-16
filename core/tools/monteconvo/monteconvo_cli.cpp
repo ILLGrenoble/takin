@@ -575,6 +575,7 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 	tp.Start();
 	auto iterTask = tp.GetTasks().begin();
 	unsigned int iStep = 0;
+	bool bFinished = false;
 	for(auto &fut : lstFuts)
 	{
 		// deferred (in main thread), eval this task manually
@@ -612,14 +613,11 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 		vecScaledS.push_back(dSScale);
 
 		static const std::vector<t_real> vecNull;
-		bool bIsLastStep = (iStep == lstFuts.size()-1);
-
-		if(bIsLastStep)
+		bFinished = (iStep == lstFuts.size() - 1);
+		if(bFinished)
 		{
-			if(bIsLastStep)
-				ostrOut << "# ------------------------- EOF -------------------------\n";
-
 			// output
+			ostrOut << "# ------------------------- EOF -------------------------\n";
 			std::ofstream ofstrAutosave(strAutosave);
 			ofstrAutosave << ostrOut.str() << std::endl;
 		}
@@ -678,14 +676,16 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 			vecSFuncY.push_back(vecScaledS[iMinIdx]);
 		}
 
-		t_real tChi2 = tl::chi2_direct<t_real>(iNumScanPts,
-			vecSFuncY.data(), scan.vecCts.data(), scan.vecCtsErr.data());
-		tl::log_info("chi^2 = ", tChi2);
-
-		// output
-		std::ofstream ofstrAutosave(strAutosave, std::ios_base::app);
 		if(chi2_ok)
+		{
+			t_real tChi2 = tl::chi2_direct<t_real>(iNumScanPts,
+				vecSFuncY.data(), scan.vecCts.data(), scan.vecCtsErr.data());
+			tl::log_info("chi^2 = ", tChi2);
+
+			// output
+			std::ofstream ofstrAutosave(strAutosave, std::ios_base::app);
 			ofstrAutosave << "# chi^2: " << tChi2 << std::endl;
+		}
 	}
 
 
@@ -697,7 +697,8 @@ static bool start_convo_1d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 	ofstrAutosave << "# Simulation start time: " << watch.GetStartTimeStr() << "\n";
 	ofstrAutosave << "# Simulation stop time: " << watch.GetStopTimeStr() << std::endl;
 
-	return true;
+	// made it to the last step?
+	return bFinished;
 }
 
 
@@ -904,6 +905,7 @@ static bool start_convo_2d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 	auto& lstFuts = tp.GetResults();
 
 
+	bool bFinished = false;
 	for(unsigned int iStep = 0; iStep < cfg.step_count*cfg.step_count; ++iStep)
 	{
 		t_real dCurH = vecH[iStep];
@@ -961,9 +963,13 @@ static bool start_convo_2d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 						dhklE_mean[i] += vecHKLE[i];
 				}
 
+				// normalise to mc neutron count
 				dS /= t_real(cfg.neutron_count*cfg.sample_step_count);
 				for(int i = 0; i < 4; ++i)
 					dhklE_mean[i] /= t_real(cfg.neutron_count*cfg.sample_step_count);
+
+				// add background
+				dS += pSqw->GetBackground(dCurH, dCurK, dCurL, dCurE);
 
 				dS *= localreso.GetResoResults().dR0 * localreso.GetR0Scale();
 				//if(localreso.GetResoParams().flags & CALC_RESVOL)
@@ -1009,14 +1015,11 @@ static bool start_convo_2d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 			<< "\n";
 
 
-		bool bIsLastStep = (iStep == lstFuts.size()-1);
-
-		if(bIsLastStep)
+		bFinished = (iStep == lstFuts.size()-1);
+		if(bFinished)
 		{
-			if(bIsLastStep)
-				ostrOut << "# ------------------------- EOF -------------------------\n";
-
 			// output
+			ostrOut << "# ------------------------- EOF -------------------------\n";
 			std::ofstream ofstrAutosave(strAutosave);
 			ofstrAutosave << ostrOut.str() << std::endl;
 		}
@@ -1039,7 +1042,7 @@ static bool start_convo_2d(ConvoConfig& cfg, const tl::Prop<std::string>& xml, c
 	ofstrAutosave << "# Simulation start time: " << watch.GetStartTimeStr() << "\n";
 	ofstrAutosave << "# Simulation stop time: " << watch.GetStopTimeStr() << std::endl;
 
-	return true;
+	return bFinished;
 }
 // ----------------------------------------------------------------------------
 

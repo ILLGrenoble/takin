@@ -534,7 +534,7 @@ void ConvoDlg::StartSim1D(bool bForceDeferred, unsigned int seed)
 
 
 		// approximate chi^2
-		m_chi2 = std::numeric_limits<t_real_qwt>::max();
+		m_chi2 = std::numeric_limits<t_real_reso>::max();
 		if(bUseScan && m_pSqw && iStep == iNumSteps)
 		{
 			const std::size_t iNumScanPts = m_scan.vecPoints.size();
@@ -906,11 +906,13 @@ void ConvoDlg::StartSim2D(bool bForceDeferred, unsigned int seed)
 				if(this->StopRequested())
 					return std::make_pair(false, 0.);
 
+				TASReso localreso = reso;
+
 				try
 				{
 					// check if scattering triangle can be closed
 					// returning true here because we want to continued with the 2d map
-					if(iNumNeutrons != 0 && !reso.SetHKLE(dCurH, dCurK, dCurL, dCurE))
+					if(iNumNeutrons != 0 && !localreso.SetHKLE(dCurH, dCurK, dCurL, dCurE))
 						return std::make_pair(true, -1.);
 				}
 				catch(const std::exception& ex)
@@ -934,7 +936,6 @@ void ConvoDlg::StartSim2D(bool bForceDeferred, unsigned int seed)
 				}
 				else
 				{	// convolution
-					TASReso localreso = reso;
 					localreso.SetRandomSamplePos(iNumSampleSteps);
 					std::vector<ublas::vector<t_real>> vecNeutrons;
 

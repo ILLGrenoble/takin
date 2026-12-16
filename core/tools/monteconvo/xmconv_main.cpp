@@ -64,7 +64,7 @@ int main(int argc, char** argv)
 	dlg.setWindowFlags(Qt::Window);
 
 	// find arguments
-	int iNextValidOption = 0;
+	int iNextValidOption = 1;
 	for(int iArg = 1; iArg < argc; ++iArg)
 	{
 		std::string strArg = argv[iArg];

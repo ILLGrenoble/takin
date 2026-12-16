@@ -709,7 +709,7 @@ bool TASReso::SetHKLE(t_real h, t_real k, t_real l, t_real E)
 			tl::log_debug("res: ", resores_cur.reso);
 		}
 
-		// reset values
+		// TODO: reset values instead of 0
 		m_reso.pos_x = m_reso.pos_y = m_reso.pos_z = t_real(0)*cm;
 	}
 

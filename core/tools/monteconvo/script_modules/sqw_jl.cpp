@@ -248,6 +248,7 @@ std::tuple<std::vector<t_real>, std::vector<t_real>>
 		if(!pEW || jl_array_len(pEW) != 2)
 		{
 			tl::log_err("TakinDisp has to return [arrEnergies, arrWeights].");
+			PrintExceptions();
 			return std::make_tuple(vecE, vecW);
 		}
 
