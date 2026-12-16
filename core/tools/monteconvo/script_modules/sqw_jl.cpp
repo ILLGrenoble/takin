@@ -236,19 +236,23 @@ std::tuple<std::vector<t_real>, std::vector<t_real>>
 
 	if(m_pDisp)
 	{
-		jl_value_t *phkl[3] =
-		{
-			tl::jl_traits<t_real>::box(dh),
-			tl::jl_traits<t_real>::box(dk),
-			tl::jl_traits<t_real>::box(dl)
-		};
-		jl_array_t *pEW = reinterpret_cast<jl_array_t*>(
-			jl_call((jl_value_t*)m_pDisp, phkl, 3));
+		// see: https://docs.julialang.org/en/v1/manual/embedding/
+		jl_value_t **pMem = nullptr;
+		JL_GC_PUSHARGS(pMem, 4);
+
+		pMem[0] = tl::jl_traits<t_real>::box(dh);
+		pMem[1] = tl::jl_traits<t_real>::box(dk);
+		pMem[2] = tl::jl_traits<t_real>::box(dl);
+		pMem[3] = jl_call((jl_value_t*)m_pDisp, pMem, 3);
+
+		jl_array_t *pEW = reinterpret_cast<jl_array_t*>(pMem[3]);
 
 		if(!pEW || jl_array_len(pEW) != 2)
 		{
 			tl::log_err("TakinDisp has to return [arrEnergies, arrWeights].");
 			PrintExceptions();
+
+			JL_GC_POP();
 			return std::make_tuple(vecE, vecW);
 		}
 
@@ -269,6 +273,8 @@ std::tuple<std::vector<t_real>, std::vector<t_real>>
 			vecE.push_back(Es[iElem]);
 			vecW.push_back(Ws[iElem]);
 		}
+
+		JL_GC_POP();
 	}
 
 	PrintExceptions();
@@ -289,20 +295,22 @@ t_real SqwJl::operator()(t_real dh, t_real dk, t_real dl, t_real dE) const
 
 	std::lock_guard<std::mutex> lock(*m_pmtx);
 
-	jl_value_t *phklE[4] =
-	{
-		tl::jl_traits<t_real>::box(dh),
-		tl::jl_traits<t_real>::box(dk),
-		tl::jl_traits<t_real>::box(dl),
-		tl::jl_traits<t_real>::box(dE)
-	};
-	jl_value_t *pSqw = jl_call((jl_value_t*)m_pSqw, phklE, 4);
+	jl_value_t **pMem = nullptr;
+	JL_GC_PUSHARGS(pMem, 5);
+
+	pMem[0] = tl::jl_traits<t_real>::box(dh);
+	pMem[1] = tl::jl_traits<t_real>::box(dk);
+	pMem[2] = tl::jl_traits<t_real>::box(dl);
+	pMem[3] = tl::jl_traits<t_real>::box(dE);
+	pMem[4] = jl_call((jl_value_t*)m_pSqw, pMem, 4);
+
+	t_real retval = t_real(0);
+	if(pMem[4])
+		retval = t_real(tl::jl_traits<t_real>::unbox(pMem[4]));
 
 	PrintExceptions();
-	if(pSqw)
-		return t_real(tl::jl_traits<t_real>::unbox(pSqw));
-
-	return t_real(0);
+	JL_GC_POP();
+	return retval;
 }
 
 
@@ -318,20 +326,22 @@ t_real SqwJl::GetBackground(t_real dh, t_real dk, t_real dl, t_real dE) const
 	}
 
 	std::lock_guard<std::mutex> lock(*m_pmtx);
-	t_real val = 0.;
+	t_real val = t_real(0);
 
 	if(m_pBackground)
 	{
-		jl_value_t *phklE[4] =
-		{
-			tl::jl_traits<t_real>::box(dh),
-			tl::jl_traits<t_real>::box(dk),
-			tl::jl_traits<t_real>::box(dl),
-			tl::jl_traits<t_real>::box(dE)
-		};
-		jl_value_t *pVal = jl_call((jl_value_t*)m_pBackground, phklE, 4);
-		if(pVal)
-			val = t_real(tl::jl_traits<t_real>::unbox(pVal));
+		jl_value_t **pMem = nullptr;
+		JL_GC_PUSHARGS(pMem, 5);
+
+		pMem[0] = tl::jl_traits<t_real>::box(dh);
+		pMem[1] = tl::jl_traits<t_real>::box(dk);
+		pMem[2] = tl::jl_traits<t_real>::box(dl);
+		pMem[3] = tl::jl_traits<t_real>::box(dE);
+		pMem[4] = jl_call((jl_value_t*)m_pBackground, pMem, 4);
+
+		if(pMem[4])
+			val = t_real(tl::jl_traits<t_real>::unbox(pMem[4]));
+		JL_GC_POP();
 	}
 
 	PrintExceptions();
@@ -467,24 +477,26 @@ void SqwJl::SetLattice(t_real a, t_real b, t_real c,
 	if(!m_pLattice)
 		return;
 
-	jl_value_t *pArgs[12] =
-	{
-		tl::jl_traits<t_real>::box(a),
-		tl::jl_traits<t_real>::box(b),
-		tl::jl_traits<t_real>::box(c),
-		tl::jl_traits<t_real>::box(alpha),
-		tl::jl_traits<t_real>::box(beta),
-		tl::jl_traits<t_real>::box(gamma),
-		tl::jl_traits<t_real>::box(orient1_x),
-		tl::jl_traits<t_real>::box(orient1_y),
-		tl::jl_traits<t_real>::box(orient1_z),
-		tl::jl_traits<t_real>::box(orient2_x),
-		tl::jl_traits<t_real>::box(orient2_y),
-		tl::jl_traits<t_real>::box(orient2_z),
-	};
-	jl_call((jl_value_t*)m_pLattice, pArgs, 12);
+	jl_value_t **pMem = nullptr;
+	JL_GC_PUSHARGS(pMem, 12);
+
+	pMem[0] = tl::jl_traits<t_real>::box(a);
+	pMem[1] = tl::jl_traits<t_real>::box(b);
+	pMem[2] = tl::jl_traits<t_real>::box(c);
+	pMem[3] = tl::jl_traits<t_real>::box(alpha);
+	pMem[4] = tl::jl_traits<t_real>::box(beta);
+	pMem[5] = tl::jl_traits<t_real>::box(gamma);
+	pMem[6] = tl::jl_traits<t_real>::box(orient1_x);
+	pMem[7] = tl::jl_traits<t_real>::box(orient1_y);
+	pMem[8] = tl::jl_traits<t_real>::box(orient1_z);
+	pMem[9] = tl::jl_traits<t_real>::box(orient2_x);
+	pMem[10] = tl::jl_traits<t_real>::box(orient2_y);
+	pMem[11] = tl::jl_traits<t_real>::box(orient2_z);
+
+	jl_call((jl_value_t*)m_pLattice, pMem, 12);
 
 	PrintExceptions();
+	JL_GC_POP();
 }
 
 
