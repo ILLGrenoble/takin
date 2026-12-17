@@ -31,8 +31,10 @@
 #include "tlibs/math/stat.h"
 #include "libs/globals.h"
 
-#include <fstream>
+#include <array>
+#include <algorithm>
 #include <regex>
+#include <fstream>
 
 
 
@@ -275,13 +277,6 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 	}
 
 
-	// component-wise minima and maxima
-	ScanPoint ptMin, ptMax;
-	ptMin.h = ptMin.k = ptMin.l = std::numeric_limits<t_real_sc>::max();
-	ptMax.h = ptMax.k = ptMax.l = -std::numeric_limits<t_real_sc>::max();
-	ptMin.E = std::numeric_limits<t_real_sc>::max() * tl::get_one_meV<t_real_sc>();
-	ptMax.E = -std::numeric_limits<t_real_sc>::max() * tl::get_one_meV<t_real_sc>();
-
 	const std::size_t iNumPts = pInstr->GetScanCount();
 	for(std::size_t iPt = 0; iPt < iNumPts; ++iPt)
 	{
@@ -294,17 +289,6 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 		pt.Ei = tl::k2E(pt.ki);
 		pt.Ef = tl::k2E(pt.kf);
 		pt.E = pt.Ei - pt.Ef;
-
-		// component-wise minima and maxima
-		if(pt.h > ptMax.h) ptMax.h = pt.h;
-		if(pt.k > ptMax.k) ptMax.k = pt.k;
-		if(pt.l > ptMax.l) ptMax.l = pt.l;
-		if(pt.E > ptMax.E) ptMax.E = pt.E;
-
-		if(pt.h < ptMin.h) ptMin.h = pt.h;
-		if(pt.k < ptMin.k) ptMin.k = pt.k;
-		if(pt.l < ptMin.l) ptMin.l = pt.l;
-		if(pt.E < ptMin.E) ptMin.E = pt.E;
 
 		if(bVerbose)
 		{
@@ -319,63 +303,76 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 		scan.vecPoints.emplace_back(std::move(pt));
 	}
 
-
-	const ScanPoint* ptBegin = &ptMin;
-	const ScanPoint* ptEnd = &ptMax;
-
-	// old behaviour: first and last points instead of component-wise min and max
-	if(bUseFirstAndLastPoints)
+	if(scan.vecPoints.size() == 0)
 	{
-		ptBegin = &*scan.vecPoints.cbegin();
-		ptEnd = &*scan.vecPoints.crbegin();
+		tl::log_err("Empty scan.");
+		return false;
 	}
 
-	scan.vecScanOrigin[0] = ptBegin->h;
-	scan.vecScanOrigin[1] = ptBegin->k;
-	scan.vecScanOrigin[2] = ptBegin->l;
-	scan.vecScanOrigin[3] = ptBegin->E / tl::get_one_meV<t_real_sc>();
-
-	scan.vecScanDir[0] = ptEnd->h - ptBegin->h;
-	scan.vecScanDir[1] = ptEnd->k - ptBegin->k;
-	scan.vecScanDir[2] = ptEnd->l - ptBegin->l;
-	scan.vecScanDir[3] = (ptEnd->E - ptBegin->E) / tl::get_one_meV<t_real_sc>();
 
 	// determine principal scan axis
 	const t_real_sc dEps = 0.01;
 
-	for(unsigned iAx=0; iAx<4; ++iAx)
+	for(int iAx = 0; iAx < 4; ++iAx)
 		scan.vecMainScanDir[iAx] = 0.;
 
 	scan.m_iScIdx = 0;
 
 	if(iScanAxis >= 1 && iScanAxis <= 4)
 	{
-		scan.m_iScIdx = iScanAxis-1;
-		scan.vecMainScanDir[scan.m_iScIdx] = 1.;
+		scan.m_iScIdx = iScanAxis - 1;
 	}
-	else	// automatic determination
+	else  // automatic determination
 	{
-		for(unsigned int i = 0; i < 4; ++i)
+		const ScanPoint *ptBegin = &*scan.vecPoints.cbegin();
+		t_real_sc range[4] = { 0., 0., 0., 0. };
+
+		if(bUseFirstAndLastPoints)
 		{
-			if(!tl::float_equal<t_real_sc>(scan.vecScanDir[i], 0., dEps))
+			// old behaviour: first and last points
+			const ScanPoint *ptEnd = &*scan.vecPoints.crbegin();
+			range[0] = ptEnd->h - ptBegin->h;
+			range[1] = ptEnd->k - ptBegin->k;
+			range[2] = ptEnd->l - ptBegin->l;
+			range[3] = (ptEnd->E - ptBegin->E) / tl::get_one_meV<t_real_sc>();
+		}
+		else
+		{
+			// component-wise range over all points
+			t_real_sc compMin[4] = {
+				ptBegin->h, ptBegin->k, ptBegin->l,
+				ptBegin->E / tl::get_one_meV<t_real_sc>() };
+
+			t_real_sc compMax[4] = { compMin[0], compMin[1], compMin[2], compMin[3] };
+
+			for(const ScanPoint& pt : scan.vecPoints)
 			{
-				scan.vecMainScanDir[i] = 1.;
-				scan.m_iScIdx = i;
-				break;
+				compMin[0] = std::min(compMin[0], pt.h);
+				compMin[1] = std::min(compMin[1], pt.k);
+				compMin[2] = std::min(compMin[2], pt.l);
+				compMin[3] = std::min(compMin[3], t_real_sc(pt.E / tl::get_one_meV<t_real_sc>()));
+
+				compMax[0] = std::max(compMax[0], pt.h);
+				compMax[1] = std::max(compMax[1], pt.k);
+				compMax[2] = std::max(compMax[2], pt.l);
+				compMax[3] = std::max(compMax[3], t_real_sc(pt.E / tl::get_one_meV<t_real_sc>()));
 			}
+
+			for(int i = 0; i < 4; ++i)
+				range[i] = compMax[i] - compMin[i];
+		}
+
+		for(int i = 0; i < 4; ++i)
+		{
+			if(tl::float_equal<t_real_sc>(range[i], 0., dEps))
+				continue;
+
+			scan.m_iScIdx = i;
+			break;
 		}
 	}
 
-	tl::log_info("Scan origin: (", scan.vecScanOrigin[0], " ", scan.vecScanOrigin[1], " ", scan.vecScanOrigin[2], " ", scan.vecScanOrigin[3], ").");
-	tl::log_info("Scan dir: [", scan.vecScanDir[0], " ", scan.vecScanDir[1], " ", scan.vecScanDir[2], " ", scan.vecScanDir[3], "].");
-	tl::log_info("Principal scan axis: [", scan.vecMainScanDir[0], " ", scan.vecMainScanDir[1], " ", scan.vecMainScanDir[2], " ", scan.vecMainScanDir[3], "].");
-
-
-	if(scan.m_iScIdx >= 4)
-	{
-		tl::log_err("No scan variable found!");
-		return false;
-	}
+	scan.vecMainScanDir[scan.m_iScIdx] = 1.;
 
 	for(std::size_t iPt = 0; iPt < iNumPts; ++iPt)
 	{
@@ -384,7 +381,7 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 		t_real_sc dPos[] = { pt.h, pt.k, pt.l, pt.E/tl::get_one_meV<t_real_sc>() };
 		scan.vecX.push_back(dPos[scan.m_iScIdx]);
 
-		for(int ihklE=0; ihklE<4; ++ihklE)
+		for(int ihklE = 0; ihklE < 4; ++ihklE)
 			scan.vechklE[ihklE].push_back(dPos[ihklE]);
 	}
 
@@ -428,7 +425,6 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 
 					std::string curRowVal = tl::var_to_str(filterCol[i]);
 					skip_pt = !std::regex_match(curRowVal, matchVal, rxVal);
-
 					break;
 				}
 			}
@@ -457,6 +453,24 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 
 	for(int ihklE = 0; ihklE < 4; ++ihklE)
 		scan.vechklE[ihklE] = std::move(vechklENew[ihklE]);
+
+	if(scan.vecX.size() == 0)
+	{
+		tl::log_err("Empty scan after filtering.");
+		return false;
+	}
+
+	auto minmaxX = std::minmax_element(scan.vecX.begin(), scan.vecX.end());
+	for(int ihklE = 0; ihklE < 4; ++ihklE)
+	{
+		scan.vecScanOrigin[ihklE] = scan.vechklE[ihklE][minmaxX.first - scan.vecX.begin()];
+		scan.vecScanDir[ihklE] = scan.vechklE[ihklE][minmaxX.second - scan.vecX.begin()]
+			- scan.vechklE[ihklE][minmaxX.first - scan.vecX.begin()];
+	}
+
+	tl::log_info("Scan origin: (", scan.vecScanOrigin[0], " ", scan.vecScanOrigin[1], " ", scan.vecScanOrigin[2], " ", scan.vecScanOrigin[3], ").");
+	tl::log_info("Scan dir: [", scan.vecScanDir[0], " ", scan.vecScanDir[1], " ", scan.vecScanDir[2], " ", scan.vecScanDir[3], "].");
+	tl::log_info("Principal scan axis: [", scan.vecMainScanDir[0], " ", scan.vecMainScanDir[1], " ", scan.vecMainScanDir[2], " ", scan.vecMainScanDir[3], "].");
 
 	return true;
 }
