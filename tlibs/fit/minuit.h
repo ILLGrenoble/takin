@@ -267,7 +267,7 @@ public:
 				(*pfkt, iLen, pX, pY, pDY, m_iThreads);
 			dChi += dSingleChi;
 
-			if(m_bDebug && iNumParamSets>1)
+			if(m_bDebug && iNumParamSets > 1)
 				tl::log_debug("Function ", iParamSet, " chi2 = ", dSingleChi, ".");
 		}
 

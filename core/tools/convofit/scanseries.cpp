@@ -170,6 +170,9 @@ int invoke_old(int argc, char** argv, int start_arg = 0)
 		for(const std::string& strCol : vecCols)
 		{
 			t_map::const_iterator iter = map.find(strCol);
+			if(iter == map.end())
+				continue;
+
 			ofstr << std::left << std::setw(width) << iter->second.first << " ";
 			ofstr << std::left << std::setw(width) << iter->second.second << " ";
 		}
@@ -332,6 +335,9 @@ bool invoke_new(const char* pcFile)
 			for(const std::string& strCol : vecCols)
 			{
 				t_map::const_iterator iter = map.find(strCol);
+				if(iter == map.end())
+					continue;
+
 				ofstr << std::left << std::setw(width) << iter->second.first << " ";
 				ofstr << std::left << std::setw(width) << iter->second.second << " ";
 			}

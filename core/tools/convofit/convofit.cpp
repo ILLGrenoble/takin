@@ -25,6 +25,9 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  * ----------------------------------------------------------------------------
  */
+#include <boost/scope_exit.hpp>
+#include <boost/filesystem.hpp>
+namespace fs = boost::filesystem;
 
 #include "tlibs/file/prop.h"
 #include "tlibs/file/loaddat.h"
@@ -35,9 +38,6 @@
 #include <iostream>
 #include <fstream>
 #include <locale>
-
-#include <boost/filesystem.hpp>
-namespace fs = boost::filesystem;
 
 #include "convofit.h"
 #include "convofit_import.h"
@@ -512,7 +512,7 @@ bool Convofit::run_job(const std::string& _strJob)
 			vecScanAxes[iSc], g_bVerbose))
 		{
 			tl::log_err("Cannot load scan files of group ", iSc, ".");
-			continue;
+			return false;
 		}
 
 		// read back the determined scan axis
@@ -915,11 +915,15 @@ bool Convofit::run_job(const std::string& _strJob)
 
 
 	// remove thread-local loggers
-	if(!!ofstrLog)
+	BOOST_SCOPE_EXIT(&ofstrLog)
 	{
-		for(tl::Log* plog : { &tl::log_info, &tl::log_warn, &tl::log_err, &tl::log_crit, &tl::log_debug })
-			plog->RemoveOstr(ofstrLog.get());
+		if(!!ofstrLog)
+		{
+			for(tl::Log* plog : { &tl::log_info, &tl::log_warn, &tl::log_err, &tl::log_crit, &tl::log_debug })
+				plog->RemoveOstr(ofstrLog.get());
+		}
 	}
+	BOOST_SCOPE_EXIT_END
 
 
 	if(!bDoFit)

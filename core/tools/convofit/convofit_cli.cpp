@@ -94,7 +94,7 @@ int convofit_main(int argc, char** argv)
 			"outfile-suffix", opts::value<decltype(g_strOutFileSuffix)>(&g_strOutFileSuffix),
 			"suffix to append to output files"));
 		args.add(boost::make_shared<opts::option_description>(
-			"plot-points", opts::value<decltype(g_iPlotPoints)>(&g_iPlotSkipBegin),
+			"plot-points", opts::value<decltype(g_iPlotPoints)>(&g_iPlotPoints),
 			"number of plot points"));
 		args.add(boost::make_shared<opts::option_description>(
 			"plot-skip-begin", opts::value<decltype(g_iPlotSkipBegin)>(&g_iPlotSkipBegin),
@@ -199,6 +199,7 @@ int convofit_main(int argc, char** argv)
 	catch(const std::exception& ex)
 	{
 		tl::log_crit(ex.what());
+		return -1;
 	}
 
 	return 0;

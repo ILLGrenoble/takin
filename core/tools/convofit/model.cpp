@@ -129,6 +129,7 @@ tl::t_real_min SqwFuncModel::operator()(tl::t_real_min x_principal) const
 	}
 
 	dS /= t_real(m_iNumNeutrons);
+	dS /= t_real(reso.GetRandomSamplePos());
 	dS += m_pSqw->GetBackground(vecScanPos[0], vecScanPos[1], vecScanPos[2], vecScanPos[3]);
 
 	for(int i = 0; i < 4; ++i)

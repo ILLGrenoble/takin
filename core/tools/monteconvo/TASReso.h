@@ -105,6 +105,7 @@ public:
 	const ResoResults& GetResoResults() const { return m_res[0]; }
 
 	void SetRandomSamplePos(std::size_t iNum) { m_res.resize(iNum); }
+	std::size_t GetRandomSamplePos() const { return m_res.size(); }
 };
 
 #endif
