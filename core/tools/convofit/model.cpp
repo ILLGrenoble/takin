@@ -26,7 +26,11 @@
  * ----------------------------------------------------------------------------
  */
 
+#include <boost/random/splitmix64.hpp>
+
+#include <algorithm>
 #include <fstream>
+#include <cstring>
 
 #include "model.h"
 #include "tlibs/math/math.h"
@@ -93,6 +97,23 @@ bool SqwFuncModel::SetTASPos(t_real dPrincipalX, TASReso& reso) const
 
 tl::t_real_min SqwFuncModel::operator()(tl::t_real_min x_principal) const
 {
+	if(m_iSeed)
+	{
+		std::uint64_t iSeed = *m_iSeed;
+
+		if(m_bSeedPerPoint)
+		{
+			std::uint64_t i_principal = 0;
+			std::memcpy(&i_principal, &x_principal, std::min(sizeof(i_principal), sizeof(x_principal)));
+
+			iSeed = boost::random::splitmix64(iSeed)();
+			iSeed = boost::random::splitmix64(iSeed ^ static_cast<std::uint64_t>(m_iCurParamSet))();
+			iSeed = boost::random::splitmix64(iSeed ^ i_principal)();
+		}
+
+		tl::init_rand_seed(iSeed, false);
+	}
+
 	TASReso/*&*/ reso = *GetTASReso();
 	if(!SetTASPos(t_real_mod(x_principal), reso))
 		return 0.;
@@ -109,11 +130,6 @@ tl::t_real_min SqwFuncModel::operator()(tl::t_real_min x_principal) const
 	}
 	else
 	{
-		if(m_iSeed)
-		{
-			// reset the seed here in case chi^2 runs multi-threaded and neutron recycling is enabled
-			tl::init_rand_seed(*m_iSeed, false);
-		}
 		elli = reso.GenerateMC_deferred(m_iNumNeutrons, vecNeutrons);
 	}
 
@@ -166,6 +182,7 @@ SqwFuncModel* SqwFuncModel::copy() const
 	pMod->m_iNumNeutrons = this->m_iNumNeutrons;
 	pMod->m_bUseThreadedMC = this->m_bUseThreadedMC;
 	pMod->m_iSeed = this->m_iSeed;
+	pMod->m_bSeedPerPoint = this->m_bSeedPerPoint;
 
 	pMod->m_dScale = this->m_dScale;
 	pMod->m_dSlope = this->m_dSlope;

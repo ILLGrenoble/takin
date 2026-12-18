@@ -29,6 +29,10 @@
 #ifndef __TLIBS_RAND_H__
 #define __TLIBS_RAND_H__
 
+#include <boost/type_traits/function_traits.hpp>
+#include <boost/multi_array.hpp>
+#include <boost/array.hpp>
+
 #include <random>
 #include <vector>
 #include <array>
@@ -36,25 +40,22 @@
 #include <future>
 #include <type_traits>
 #include <limits>
-
-#include <boost/type_traits/function_traits.hpp>
-#include <boost/multi_array.hpp>
-#include <boost/array.hpp>
+#include <cstdint>
 
 #include "../helper/traits.h"
 
 
 namespace tl {
 
-extern std::mt19937& get_randeng();
+extern std::mt19937_64& get_randeng();
 
 
 // ----------------------------------------------------------------------------
 // initialisers
 
-extern unsigned int get_rand_seed();
+extern std::uint64_t get_rand_seed();
 extern void init_rand();
-extern void init_rand_seed(unsigned int uiSeed, bool debug_msg = true);
+extern void init_rand_seed(std::uint64_t uiSeed, bool debug_msg = true);
 
 
 

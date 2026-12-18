@@ -1366,12 +1366,12 @@
             </item>
             <item>
              <property name="text">
-              <string>Keep Neutrons (Stability)</string>
+              <string>Keep Neutrons Per Scan (Stability)</string>
              </property>
             </item>
             <item>
              <property name="text">
-              <string>Keep Neutrons (Multi-Threaded)</string>
+              <string>Keep Neutrons Per Point (Stability)</string>
              </property>
             </item>
            </widget>

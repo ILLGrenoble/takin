@@ -683,7 +683,7 @@ bool Convofit::run_job(const std::string& _strJob)
 
 	// callback for changed parameters
 	mod.AddParamsChangedSlot(
-	[&vecModPlotX, &vecModPlotY, bPlotIntermediate, iSeed, iRecycleMC](const std::string& strDescr)
+	[&vecModPlotX, &vecModPlotY, bPlotIntermediate](const std::string& strDescr)
 	{
 		tl::log_info("Changed model parameters: ", strDescr);
 
@@ -691,13 +691,6 @@ bool Convofit::run_job(const std::string& _strJob)
 		{
 			vecModPlotX.clear();
 			vecModPlotY.clear();
-		}
-
-		// do we use the same MC neutrons again?
-		if(iRecycleMC)
-		{
-			tl::init_rand_seed(iSeed);
-			tl::log_debug("Resetting random seed to ", iSeed, ".");
 		}
 	});
 
@@ -708,14 +701,9 @@ bool Convofit::run_job(const std::string& _strJob)
 
 	mod.SetNumNeutrons(iNumNeutrons);
 
-	// execution has to be in a determined order to recycle the same neutrons
 	mod.SetThreadedMC(iRecycleMC == 0);
-
-	// if threads are used in the fitter via the chi^2 function, we need to
-	// even more aggressively recycle neutrons before each mc generation step
-	// because they can be out-of-order for the different scan points
-	if(iNumThreads && iRecycleMC == 2)
-		mod.SetSeed(iSeed);
+	if(iRecycleMC != 0)
+		mod.SetSeed(iSeed, iRecycleMC != 2);
 
 	if(bTempOverride)
 	{

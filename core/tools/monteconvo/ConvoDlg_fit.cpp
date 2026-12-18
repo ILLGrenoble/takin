@@ -116,7 +116,7 @@ public:
 private:
 	ConvoDlg* m_convodlg{};
 	const ConvoDlg::t_sqwparams* m_sqwparams{};
-	unsigned int m_seed{1234};
+	std::uint64_t m_seed{1234};
 
 	// mutex for m_convodlg
 	mutable QMutex m_mtxMinuit{};

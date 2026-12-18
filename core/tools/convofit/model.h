@@ -63,7 +63,9 @@ protected:
 	std::vector<std::string> m_vecSqwParams;
 	unsigned int m_iNumNeutrons = 1000;
 	bool m_bUseThreadedMC = true;
+
 	boost::optional<unsigned int> m_iSeed;
+	bool m_bSeedPerPoint = false;
 
 	ublas::vector<t_real_mod> m_vecScanOrigin;	// hklE
 	ublas::vector<t_real_mod> m_vecScanDir;		// hklE
@@ -165,7 +167,11 @@ public:
 	void SetSqwParamOverrides(const std::vector<std::string>& params) { m_vecSqwParams = params; }
 	void SetNumNeutrons(unsigned int iNum) { m_iNumNeutrons = iNum; }
 	void SetThreadedMC(bool b) { m_bUseThreadedMC = b; }
-	void SetSeed(unsigned int iSeed) { m_iSeed = iSeed; }
+	void SetSeed(unsigned int iSeed, bool bPerPoint = false)
+	{
+		m_iSeed = iSeed;
+		m_bSeedPerPoint = bPerPoint;
+	}
 
 	void SetScanOrigin(t_real_mod h, t_real_mod k, t_real_mod l, t_real_mod E)
 	{ m_vecScanOrigin = tl::make_vec({h,k,l,E}); }

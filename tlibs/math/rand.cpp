@@ -31,6 +31,8 @@
 
 #include <cstdlib>
 #include <exception>
+#include <mutex>
+#include <atomic>
 #include <time.h>
 #include <sys/time.h>
 
@@ -38,26 +40,37 @@
 namespace tl {
 
 // thread-global engine to use if a thread-local has not been seeded
-static std::mt19937 g_randeng_fallback;
-static bool g_bFallbackInited = false;
+static std::mt19937_64 g_randeng_fallback;
+static std::atomic<bool> g_bFallbackInited = false;
+static std::mutex g_mtxFallback;
 
-static thread_local std::mt19937/*_64*/ g_randeng;
+static thread_local std::mt19937_64 g_randeng;
 static thread_local bool g_bHasEntropy = false;
 static thread_local bool g_bIsSeeded = false;
 
 
-std::mt19937& get_randeng()
+std::mt19937_64& get_randeng()
 {
-	if(g_bIsSeeded)
-		return g_randeng;
-	return g_randeng_fallback;
+	if(!g_bIsSeeded)
+	{
+		std::uint64_t uiSeed = 0;
+		{
+			std::lock_guard<std::mutex> _lck(g_mtxFallback);
+			uiSeed = g_randeng_fallback();
+		}
+
+		g_randeng = std::mt19937_64(uiSeed);
+		g_bIsSeeded = true;
+	}
+
+	return g_randeng;
 }
 
 
-unsigned int get_rand_seed()
+std::uint64_t get_rand_seed()
 {
 	// seed 0: random device
-	unsigned int uiSeed0 = 0;
+	std::uint64_t uiSeed0 = 0;
 	try
 	{
 		std::random_device rnd;
@@ -73,10 +86,10 @@ unsigned int get_rand_seed()
 	// seed 1: time based
 	struct timeval timev;
 	gettimeofday(&timev, 0);
-	unsigned int uiSeed1 = timev.tv_sec ^ timev.tv_usec;
+	std::uint64_t uiSeed1 = timev.tv_sec ^ timev.tv_usec;
 
 	// total seed
-	unsigned int uiSeed = uiSeed0 ^ uiSeed1;
+	std::uint64_t uiSeed = uiSeed0 ^ uiSeed1;
 	return uiSeed;
 }
 
@@ -87,7 +100,7 @@ void init_rand()
 }
 
 
-void init_rand_seed(unsigned int uiSeed, bool debug_msg)
+void init_rand_seed(std::uint64_t uiSeed, bool debug_msg)
 {
 	std::string strEntr;
 
@@ -99,14 +112,18 @@ void init_rand_seed(unsigned int uiSeed, bool debug_msg)
 	}
 
 	srand(uiSeed);
-	g_randeng = std::mt19937/*_64*/(uiSeed);
+	g_randeng = std::mt19937_64(uiSeed);
 	g_bIsSeeded = true;
 
 	// copy first engine to thread-global fallback
-	if(!g_bFallbackInited)
+	if(!g_bFallbackInited.load(std::memory_order_acquire))
 	{
-		g_randeng_fallback = g_randeng;
-		g_bFallbackInited = true;
+		std::lock_guard<std::mutex> _lck(g_mtxFallback);
+		if(!g_bFallbackInited.load(std::memory_order_relaxed))
+		{
+			g_randeng_fallback = g_randeng;
+			g_bFallbackInited.store(true, std::memory_order_release);
+		}
 	}
 }
 
