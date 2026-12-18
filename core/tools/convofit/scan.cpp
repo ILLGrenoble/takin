@@ -339,35 +339,41 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 		else
 		{
 			// component-wise range over all points
-			t_real_sc compMin[4] = {
-				ptBegin->h, ptBegin->k, ptBegin->l,
-				ptBegin->E / tl::get_one_meV<t_real_sc>() };
+			t_real_sc h_min = ptBegin->h;
+			t_real_sc k_min = ptBegin->k;
+			t_real_sc l_min = ptBegin->l;
+			t_real_sc E_min = ptBegin->E / tl::get_one_meV<t_real_sc>();
 
-			t_real_sc compMax[4] = { compMin[0], compMin[1], compMin[2], compMin[3] };
+			t_real_sc h_max = h_min;
+			t_real_sc k_max = k_min;
+			t_real_sc l_max = l_min;
+			t_real_sc E_max = E_min;
 
 			for(const ScanPoint& pt : scan.vecPoints)
 			{
-				compMin[0] = std::min(compMin[0], pt.h);
-				compMin[1] = std::min(compMin[1], pt.k);
-				compMin[2] = std::min(compMin[2], pt.l);
-				compMin[3] = std::min(compMin[3], t_real_sc(pt.E / tl::get_one_meV<t_real_sc>()));
+				h_min = std::min(h_min, pt.h);
+				k_min = std::min(k_min, pt.k);
+				l_min = std::min(l_min, pt.l);
+				E_min = std::min(E_min, t_real_sc(pt.E / tl::get_one_meV<t_real_sc>()));
 
-				compMax[0] = std::max(compMax[0], pt.h);
-				compMax[1] = std::max(compMax[1], pt.k);
-				compMax[2] = std::max(compMax[2], pt.l);
-				compMax[3] = std::max(compMax[3], t_real_sc(pt.E / tl::get_one_meV<t_real_sc>()));
+				h_max = std::max(h_max, pt.h);
+				k_max = std::max(k_max, pt.k);
+				l_max = std::max(l_max, pt.l);
+				E_max = std::max(E_max, t_real_sc(pt.E / tl::get_one_meV<t_real_sc>()));
 			}
 
-			for(int i = 0; i < 4; ++i)
-				range[i] = compMax[i] - compMin[i];
+			range[0] = h_max - h_min;
+			range[1] = k_max - k_min;
+			range[2] = l_max - l_min;
+			range[3] = E_max - E_min;
 		}
 
-		for(int i = 0; i < 4; ++i)
+		for(int ihklE = 0; ihklE < 4; ++ihklE)
 		{
-			if(tl::float_equal<t_real_sc>(range[i], 0., dEps))
+			if(tl::float_equal<t_real_sc>(range[ihklE], 0., dEps))
 				continue;
 
-			scan.m_iScIdx = i;
+			scan.m_iScIdx = ihklE;
 			break;
 		}
 	}
@@ -377,10 +383,9 @@ bool load_file(const std::vector<std::string>& vecFiles, Scan& scan, bool bNormT
 	for(std::size_t iPt = 0; iPt < iNumPts; ++iPt)
 	{
 		const ScanPoint& pt = scan.vecPoints[iPt];
+		t_real_sc dPos[4] = { pt.h, pt.k, pt.l, pt.E/tl::get_one_meV<t_real_sc>() };
 
-		t_real_sc dPos[] = { pt.h, pt.k, pt.l, pt.E/tl::get_one_meV<t_real_sc>() };
 		scan.vecX.push_back(dPos[scan.m_iScIdx]);
-
 		for(int ihklE = 0; ihklE < 4; ++ihklE)
 			scan.vechklE[ihklE].push_back(dPos[ihklE]);
 	}
