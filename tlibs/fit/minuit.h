@@ -271,7 +271,7 @@ public:
 				tl::log_debug("Function ", iParamSet, " chi2 = ", dSingleChi, ".");
 		}
 
-		dChi /= t_real_min(iNumParamSets);
+		//dChi /= t_real_min(iNumParamSets);
 		return dChi;
 	}
 
@@ -287,7 +287,7 @@ public:
 				tl::log_debug("Function ", iFkt, " chi2 = ", dSingleChi, ".");
 		}
 
-		dChi /= t_real_min(m_vecFkt.size());
+		//dChi /= t_real_min(m_vecFkt.size());
 		return dChi;
 	}
 

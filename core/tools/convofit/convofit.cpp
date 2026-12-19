@@ -393,6 +393,17 @@ bool Convofit::run_job(const std::string& _strJob)
 			plog->AddOstr(ofstrLog.get(), 0, 1);
 	}
 
+	// remove thread-local loggers
+	BOOST_SCOPE_EXIT(&ofstrLog)
+	{
+		if(!!ofstrLog)
+		{
+			for(tl::Log* plog : { &tl::log_info, &tl::log_warn, &tl::log_err, &tl::log_crit, &tl::log_debug })
+				plog->RemoveOstr(ofstrLog.get());
+		}
+	}
+	BOOST_SCOPE_EXIT_END
+
 	if(strScOutFile=="" || strModOutFile=="")
 	{
 		tl::log_err("Not output files selected.");
@@ -833,8 +844,15 @@ bool Convofit::run_job(const std::string& _strJob)
 		bValidFit = mini.IsValid() && mini.HasValidParameters() && state.IsValid();
 		mod.SetMinuitParams(state);
 
+		std::size_t iPtsTotal = 0;
+		for(const Scan& sc : vecSc)
+			iPtsTotal += sc.vecX.size();
+
 		std::ostringstream ostrMini;
 		ostrMini << "Final fit results: " << mini << "\n";
+		ostrMini << "Chi2 = " << mini.Fval() << ".\n";
+		if(iPtsTotal > state.VariableParameters())
+			ostrMini << "Chi2 / dof = " << (mini.Fval() / (iPtsTotal - state.VariableParameters())) << ".\n";
 		tl::log_info(ostrMini.str(), "Fit valid: ", bValidFit);
 	}
 	else
@@ -900,18 +918,6 @@ bool Convofit::run_job(const std::string& _strJob)
 		}
 	}
 	// --------------------------------------------------------------------
-
-
-	// remove thread-local loggers
-	BOOST_SCOPE_EXIT(&ofstrLog)
-	{
-		if(!!ofstrLog)
-		{
-			for(tl::Log* plog : { &tl::log_info, &tl::log_warn, &tl::log_err, &tl::log_crit, &tl::log_debug })
-				plog->RemoveOstr(ofstrLog.get());
-		}
-	}
-	BOOST_SCOPE_EXIT_END
 
 
 	if(!bDoFit)

@@ -51,6 +51,8 @@ using t_real = t_real_reso;
 
 int convofit_main(int argc, char** argv)
 {
+	bool all_ok = true;
+
 	try
 	{
 #ifdef MONTECONVO_STANDALONE	// only show copyright banner if not already displayed from Takin main program
@@ -166,7 +168,7 @@ int convofit_main(int argc, char** argv)
 		unsigned int iNumThreads = get_max_threads();
 		tl::ThreadPool<bool()> tp(iNumThreads);
 
-		for(std::size_t iJob=0; iJob<vecJobs.size(); ++iJob)
+		for(std::size_t iJob = 0; iJob < vecJobs.size(); ++iJob)
 		{
 			const std::string& strJob = vecJobs[iJob];
 			tp.AddTask([iJob, strJob]() -> bool
@@ -185,7 +187,10 @@ int convofit_main(int argc, char** argv)
 		{
 			bool bOk = fut.get();
 			if(!bOk)
+			{
+				all_ok = false;
 				tl::log_err("Job ", iTask+1, " (", vecJobs[iTask], ") failed or fit invalid!");
+			}
 			++iTask;
 		}
 
@@ -202,6 +207,6 @@ int convofit_main(int argc, char** argv)
 		return -1;
 	}
 
-	return 0;
+	return all_ok ? 0 : -1;
 }
 // ----------------------------------------------------------------------------
