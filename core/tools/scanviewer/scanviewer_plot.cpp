@@ -218,6 +218,9 @@ void ScanViewerDlg::PlotScan()
 			vecY = GetCol(instr, strY);
 			std::vector<t_real> vecMon = GetCol(instr, strMon);
 
+			if(vecMon.size() != vecY.size())
+				vecMon.resize(vecY.size(), t_real(0));
+
 			// TODO: sort the data vectors
 			//tl::sort_3(vecX.begin(), vecX.end(), vecY.begin(), vecMon.begin());
 
@@ -236,12 +239,11 @@ void ScanViewerDlg::PlotScan()
 			else if(strY == instr->GetMonVar())
 				ctr_err_col = instr->GetMonErr();
 
+			// use given error column
 			if(ctr_err_col != "")
-			{
-				// use given error column
 				vecYErr = GetCol(instr, ctr_err_col);
-			}
-			else
+
+			if(vecYErr.size() != vecY.size())
 			{
 				vecYErr.clear();
 				vecYErr.reserve(vecY.size());
@@ -261,14 +263,14 @@ void ScanViewerDlg::PlotScan()
 			else if(strMon == instr->GetMonVar())
 				mon_err_col = instr->GetMonErr();
 
+			// use given error column
 			if(mon_err_col != "")
-			{
-				// use given error column
 				vecMonErr = GetCol(instr, mon_err_col);
-			}
-			else
+
+			if(vecMonErr.size() != vecMon.size())
 			{
-				vecMonErr.reserve(vecY.size());
+				vecMonErr.clear();
+				vecMonErr.reserve(vecMon.size());
 
 				// calculate error
 				for(std::size_t iY = 0; iY < vecMon.size(); ++iY)
@@ -440,7 +442,7 @@ void ScanViewerDlg::PlotScan()
 		if(strY2.length())
 		{
 			strY2 += " / ";
-			strY2 += m_strMon.c_str();
+			strY2 += m_strMon2.c_str();
 		}
 	}
 

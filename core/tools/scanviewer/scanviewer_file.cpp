@@ -432,6 +432,7 @@ void ScanViewerDlg::ShowRawFiles(const std::vector<std::string>& files)
 			if(!instr->Save(ostr))
 			{
 				tl::log_err("Cannot convert binary file \"", file, "\".");
+				delete instr;
 				continue;
 			}
 
@@ -439,6 +440,7 @@ void ScanViewerDlg::ShowRawFiles(const std::vector<std::string>& files)
 				rawFiles += ("# Converted file: " + file + "\n").c_str();
 			rawFiles += ostr.str().c_str();
 			rawFiles += "\n";
+			delete instr;
 			continue;
 		}
 

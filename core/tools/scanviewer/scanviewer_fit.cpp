@@ -75,19 +75,24 @@ bool ScanViewerDlg::Fit(t_func&& func,
 	const std::vector<t_real>& vecY = m_vecY[0];
 	const std::vector<t_real>& vecYErr = m_vecYErr[0];
 
-
-	bool bOk = false;
+	bool bOk = true;
 	try
 	{
+		if(bUseSwarm)
+		{
+			std::vector<t_real> vecValsGuess = vecVals;
+			std::vector<t_real> vecErrsGuess;
+
+			for(std::size_t idx = 0; idx < vecErrs.size(); ++idx)
+				vecErrsGuess.push_back(vecFixed[idx] ? t_real(0) : std::abs(vecErrs[idx]));
+
+			if(tl::swarmfit<t_real, iFuncArgs>(func, vecX, vecY, vecYErr, vecParamNames, vecValsGuess, vecErrsGuess))
+				vecVals = vecValsGuess;
+		}
+
 		std::vector<t_real_min>
 			_vecVals = tl::container_cast<t_real_min, t_real, std::vector>()(vecVals),
 			_vecErrs = tl::container_cast<t_real_min, t_real, std::vector>()(vecErrs);
-
-		if(bUseSwarm)
-		{
-			bOk = tl::swarmfit<t_real, iFuncArgs>
-				(func, vecX, vecY, vecYErr, vecParamNames, vecVals, vecErrs);
-		}
 
 		bOk = tl::fit<iFuncArgs>(func,
 			tl::container_cast<t_real_min, t_real, std::vector>()(vecX),
@@ -147,8 +152,8 @@ void ScanViewerDlg::FitLine()
 	auto func = [](t_real x, t_real m, t_real offs) -> t_real { return m*x + offs; };
 	constexpr std::size_t iFuncArgs = 3;
 
-	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),	dSlopeErr = m_pFitParamDlg->GetSlopeErr();
-	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),		dOffsErr = m_pFitParamDlg->GetOffsErr();
+	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),  dSlopeErr = m_pFitParamDlg->GetSlopeErr();
+	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),    dOffsErr = m_pFitParamDlg->GetOffsErr();
 
 	bool bSlopeFixed = m_pFitParamDlg->GetSlopeFixed();
 	bool bOffsFixed = m_pFitParamDlg->GetOffsFixed();
@@ -165,7 +170,7 @@ void ScanViewerDlg::FitLine()
 		dSlopeErr = dSlope * 0.1;
 		dOffsErr = dOffs * 0.1;
 
-		bSlopeFixed = bOffsFixed = 0;
+		bSlopeFixed = bOffsFixed = false;
 	}
 
 	std::vector<std::string> vecParamNames = { "slope", "offs" };
@@ -204,12 +209,12 @@ void ScanViewerDlg::FitParabola()
 	auto func = tl::parabola_model<t_real>;
 	auto funcSloped = tl::parabola_model_slope<t_real>;
 	constexpr std::size_t iFuncArgs = 4;
-	constexpr std::size_t iFuncArgsSloped = iFuncArgs+1;
+	constexpr std::size_t iFuncArgsSloped = iFuncArgs + 1;
 
-	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),	dAmpErr = m_pFitParamDlg->GetAmpErr();
-	t_real_glob dX0 = m_pFitParamDlg->GetX0(),	dX0Err = m_pFitParamDlg->GetX0Err();
-	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),	dOffsErr = m_pFitParamDlg->GetOffsErr();
-	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),dSlopeErr = m_pFitParamDlg->GetSlopeErr();
+	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),     dAmpErr = m_pFitParamDlg->GetAmpErr();
+	t_real_glob dX0 = m_pFitParamDlg->GetX0(),       dX0Err = m_pFitParamDlg->GetX0Err();
+	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),   dOffsErr = m_pFitParamDlg->GetOffsErr();
+	t_real_glob dSlope = m_pFitParamDlg->GetSlope(), dSlopeErr = m_pFitParamDlg->GetSlopeErr();
 
 	bool bAmpFixed = m_pFitParamDlg->GetAmpFixed();
 	bool bX0Fixed = m_pFitParamDlg->GetX0Fixed();
@@ -224,12 +229,14 @@ void ScanViewerDlg::FitParabola()
 		dX0 = vecX[minmaxY.second - vecY.begin()];
 		dAmp = std::abs(*minmaxY.second-*minmaxY.first);
 		dOffs = *minmaxY.first;
+		dSlope = 0.;
 
 		dX0Err = dX0 * 0.1;
 		dAmpErr = dAmp * 0.1;
 		dOffsErr = dOffs * 0.1;
+		dSlopeErr = 0.1;
 
-		bAmpFixed = bX0Fixed = bOffsFixed = 0;
+		bAmpFixed = bX0Fixed = bOffsFixed = bSlopeFixed = false;
 	}
 
 	std::vector<std::string> vecParamNames = { "x0", "amp", "offs" };
@@ -321,11 +328,11 @@ void ScanViewerDlg::FitSine()
 	constexpr std::size_t iFuncArgsSloped = 6;
 
 
-	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),	dAmpErr = m_pFitParamDlg->GetAmpErr();
-	t_real_glob dFreq = m_pFitParamDlg->GetFreq(),	dFreqErr = m_pFitParamDlg->GetFreqErr();
-	t_real_glob dPhase = m_pFitParamDlg->GetPhase(),dPhaseErr = m_pFitParamDlg->GetPhaseErr();
-	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),	dOffsErr = m_pFitParamDlg->GetOffsErr();
-	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),	dSlopeErr = m_pFitParamDlg->GetSlopeErr();
+	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),      dAmpErr = m_pFitParamDlg->GetAmpErr();
+	t_real_glob dFreq = m_pFitParamDlg->GetFreq(),    dFreqErr = m_pFitParamDlg->GetFreqErr();
+	t_real_glob dPhase = m_pFitParamDlg->GetPhase(),  dPhaseErr = m_pFitParamDlg->GetPhaseErr();
+	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),    dOffsErr = m_pFitParamDlg->GetOffsErr();
+	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),  dSlopeErr = m_pFitParamDlg->GetSlopeErr();
 
 	bool bAmpFixed = m_pFitParamDlg->GetAmpFixed();
 	bool bFreqFixed = m_pFitParamDlg->GetFreqFixed();
@@ -344,13 +351,15 @@ void ScanViewerDlg::FitSine()
 		dOffs = tl::mean_value(vecY);
 		dAmp = (std::abs(*minmaxY.second - dOffs) + std::abs(dOffs - *minmaxY.first)) * 0.5;
 		dPhase = 0.;
+		dSlope = 0.;
 
 		dFreqErr = dFreq * 0.1;
 		dOffsErr = tl::std_dev(vecY);;
 		dAmpErr = dAmp * 0.1;
 		dPhaseErr = M_PI;
+		dSlopeErr = 0.1;
 
-		bAmpFixed = bFreqFixed = bPhaseFixed = bOffsFixed = 0;
+		bAmpFixed = bFreqFixed = bPhaseFixed = bOffsFixed = bSlopeFixed = false;
 	}
 
 	std::vector<std::string> vecParamNames = { "amp", "freq", "phase",  "offs" };
@@ -420,13 +429,13 @@ void ScanViewerDlg::FitGauss()
 	auto func = tl::gauss_model_amp<t_real>;
 	auto funcSloped = tl::gauss_model_amp_slope<t_real>;
 	constexpr std::size_t iFuncArgs = 5;
-	constexpr std::size_t iFuncArgsSloped = iFuncArgs+1;
+	constexpr std::size_t iFuncArgsSloped = iFuncArgs + 1;
 
-	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),	dAmpErr = m_pFitParamDlg->GetAmpErr();
-	t_real_glob dSig = m_pFitParamDlg->GetSig(),	dSigErr = m_pFitParamDlg->GetSigErr();
-	t_real_glob dX0 = m_pFitParamDlg->GetX0(),		dX0Err = m_pFitParamDlg->GetX0Err();
-	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),	dOffsErr = m_pFitParamDlg->GetOffsErr();
-	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),	dSlopeErr = m_pFitParamDlg->GetSlopeErr();
+	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),      dAmpErr = m_pFitParamDlg->GetAmpErr();
+	t_real_glob dSig = m_pFitParamDlg->GetSig(),      dSigErr = m_pFitParamDlg->GetSigErr();
+	t_real_glob dX0 = m_pFitParamDlg->GetX0(),        dX0Err = m_pFitParamDlg->GetX0Err();
+	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),    dOffsErr = m_pFitParamDlg->GetOffsErr();
+	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),  dSlopeErr = m_pFitParamDlg->GetSlopeErr();
 
 	bool bAmpFixed = m_pFitParamDlg->GetAmpFixed();
 	bool bSigFixed = m_pFitParamDlg->GetSigFixed();
@@ -456,13 +465,15 @@ void ScanViewerDlg::FitGauss()
 			dAmp = std::abs(*minmaxY.second-*minmaxY.first);
 			dOffs = *minmaxY.first;
 		}
+		dSlope = 0.;
 
 		dX0Err = dX0 * 0.1;
 		dSigErr = dSig * 0.1;
 		dAmpErr = dAmp * 0.1;
 		dOffsErr = dOffs * 0.1;
+		dSlopeErr = 0.1;
 
-		bAmpFixed = bSigFixed = bX0Fixed = bOffsFixed = 0;
+		bAmpFixed = bSigFixed = bX0Fixed = bOffsFixed = bSlopeFixed = false;
 	}
 
 	std::vector<std::string> vecParamNames = { "x0", "sig", "amp", "offs" };
@@ -529,13 +540,13 @@ void ScanViewerDlg::FitLorentz()
 	auto func = tl::lorentz_model_amp<t_real>;
 	auto funcSloped = tl::lorentz_model_amp_slope<t_real>;
 	constexpr std::size_t iFuncArgs = 5;
-	constexpr std::size_t iFuncArgsSloped = iFuncArgs+1;
+	constexpr std::size_t iFuncArgsSloped = iFuncArgs + 1;
 
-	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),	dAmpErr = m_pFitParamDlg->GetAmpErr();
-	t_real_glob dHWHM = m_pFitParamDlg->GetHWHM(),	dHWHMErr = m_pFitParamDlg->GetHWHMErr();
-	t_real_glob dX0 = m_pFitParamDlg->GetX0(),		dX0Err = m_pFitParamDlg->GetX0Err();
-	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),	dOffsErr = m_pFitParamDlg->GetOffsErr();
-	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),	dSlopeErr = m_pFitParamDlg->GetSlopeErr();
+	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),      dAmpErr = m_pFitParamDlg->GetAmpErr();
+	t_real_glob dHWHM = m_pFitParamDlg->GetHWHM(),    dHWHMErr = m_pFitParamDlg->GetHWHMErr();
+	t_real_glob dX0 = m_pFitParamDlg->GetX0(),        dX0Err = m_pFitParamDlg->GetX0Err();
+	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),    dOffsErr = m_pFitParamDlg->GetOffsErr();
+	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),  dSlopeErr = m_pFitParamDlg->GetSlopeErr();
 
 	bool bAmpFixed = m_pFitParamDlg->GetAmpFixed();
 	bool bHWHMFixed = m_pFitParamDlg->GetHWHMFixed();
@@ -565,13 +576,15 @@ void ScanViewerDlg::FitLorentz()
 			dAmp = std::abs(*minmaxY.second-*minmaxY.first);
 			dOffs = *minmaxY.first;
 		}
+		dSlope = 0.;
 
 		dX0Err = dX0 * 0.1;
 		dHWHMErr = dHWHM * 0.1;
 		dAmpErr = dAmp * 0.1;
 		dOffsErr = dOffs * 0.1;
+		dSlopeErr = 0.1;
 
-		bAmpFixed = bHWHMFixed = bX0Fixed = bOffsFixed = 0;
+		bAmpFixed = bHWHMFixed = bX0Fixed = bOffsFixed = bSlopeFixed = false;
 	}
 
 	std::vector<std::string> vecParamNames = { "x0", "hwhm", "amp", "offs" };
@@ -645,14 +658,14 @@ void ScanViewerDlg::FitVoigt()
 	auto func = tl::voigt_model_amp<t_real>;
 	auto funcSloped = tl::voigt_model_amp_slope<t_real>;
 	constexpr std::size_t iFuncArgs = 6;
-	constexpr std::size_t iFuncArgsSloped = iFuncArgs+1;
+	constexpr std::size_t iFuncArgsSloped = iFuncArgs + 1;
 
-	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),	dAmpErr = m_pFitParamDlg->GetAmpErr();
-	t_real_glob dSig = m_pFitParamDlg->GetSig(),	dSigErr = m_pFitParamDlg->GetSigErr();
-	t_real_glob dHWHM = m_pFitParamDlg->GetHWHM(),	dHWHMErr = m_pFitParamDlg->GetHWHMErr();
-	t_real_glob dX0 = m_pFitParamDlg->GetX0(),		dX0Err = m_pFitParamDlg->GetX0Err();
-	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),	dOffsErr = m_pFitParamDlg->GetOffsErr();
-	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),	dSlopeErr = m_pFitParamDlg->GetSlopeErr();
+	t_real_glob dAmp = m_pFitParamDlg->GetAmp(),      dAmpErr = m_pFitParamDlg->GetAmpErr();
+	t_real_glob dSig = m_pFitParamDlg->GetSig(),      dSigErr = m_pFitParamDlg->GetSigErr();
+	t_real_glob dHWHM = m_pFitParamDlg->GetHWHM(),    dHWHMErr = m_pFitParamDlg->GetHWHMErr();
+	t_real_glob dX0 = m_pFitParamDlg->GetX0(),        dX0Err = m_pFitParamDlg->GetX0Err();
+	t_real_glob dOffs = m_pFitParamDlg->GetOffs(),    dOffsErr = m_pFitParamDlg->GetOffsErr();
+	t_real_glob dSlope = m_pFitParamDlg->GetSlope(),  dSlopeErr = m_pFitParamDlg->GetSlopeErr();
 
 	bool bAmpFixed = m_pFitParamDlg->GetAmpFixed();
 	bool bSigFixed = m_pFitParamDlg->GetSigFixed();
@@ -685,14 +698,16 @@ void ScanViewerDlg::FitVoigt()
 			dAmp = std::abs(*minmaxY.second-*minmaxY.first);
 			dOffs = *minmaxY.first;
 		}
+		dSlope = 0.;
 
 		dX0Err = dX0 * 0.1;
 		dHWHMErr = dHWHM * 0.1;
 		dSigErr = dSig * 0.1;
 		dAmpErr = dAmp * 0.1;
 		dOffsErr = dOffs * 0.1;
+		dSlopeErr = 0.1;
 
-		bAmpFixed = bHWHMFixed = bSigFixed = bX0Fixed = bOffsFixed = 0;
+		bAmpFixed = bHWHMFixed = bSigFixed = bX0Fixed = bOffsFixed = bSlopeFixed = false;
 	}
 
 	std::vector<std::string> vecParamNames = { "x0", "sig", "hwhm", "amp", "offs" };

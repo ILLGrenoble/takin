@@ -400,9 +400,9 @@ void ScanViewerDlg::CalcPol()
 			t_real dNSFErr = std::sqrt(dCntsNSF_fg + dCntsNSF_bg);
 			t_real dSFErr = std::sqrt(dCntsSF_fg + dCntsSF_bg);
 
-			if(tl::float_equal(dCntsNSF, t_real(0), g_dEps))
+			if(tl::float_equal(dCntsNSF_fg + dCntsNSF_bg, t_real(0), g_dEps))
 				dNSFErr = 1.;
-			if(tl::float_equal(dCntsSF, t_real(0), g_dEps))
+			if(tl::float_equal(dCntsSF_fg + dCntsSF_bg, t_real(0), g_dEps))
 				dSFErr = 1.;
 
 			bool bInvalid = tl::float_equal(dCntsNSF+dCntsSF, t_real(0), g_dEps);

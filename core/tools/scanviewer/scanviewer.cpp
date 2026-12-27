@@ -326,17 +326,25 @@ void ScanViewerDlg::ShowMetaData()
 	std::array<t_real, 3> arrPlaneX = instr->GetScatterPlane0();
 	std::array<t_real, 3> arrPlaneY = instr->GetScatterPlane1();
 
-	tl::Lattice<t_real> lattice(arrLatt[0],arrLatt[1],arrLatt[2], arrAng[0],arrAng[1],arrAng[2]);
-	tl::Lattice<t_real> recip = lattice.GetRecip();
+	t_vec plane_n = tl::make_vec<t_vec>({ 0., 0., 0. });
+	try
+	{
+		tl::Lattice<t_real> lattice(arrLatt[0],arrLatt[1],arrLatt[2], arrAng[0],arrAng[1],arrAng[2]);
+		tl::Lattice<t_real> recip = lattice.GetRecip();
 
-	// scattering plane normal
-	t_vec plane_1 = tl::make_vec<t_vec>({ arrPlaneX[0],  arrPlaneX[1], arrPlaneX[2] });
-	t_vec plane_2 = tl::make_vec<t_vec>({ arrPlaneY[0],  arrPlaneY[1], arrPlaneY[2] });
+		// scattering plane normal
+		t_vec plane_1 = tl::make_vec<t_vec>({ arrPlaneX[0],  arrPlaneX[1], arrPlaneX[2] });
+		t_vec plane_2 = tl::make_vec<t_vec>({ arrPlaneY[0],  arrPlaneY[1], arrPlaneY[2] });
 
-	t_mat matGCov = recip.GetMetricCov();
-	t_vec plane_n = tl::cross_prod_contra(matGCov, plane_1, plane_2, false);
-	plane_n /= tl::veclen(plane_n);
-	tl::set_eps_0(plane_n, g_dEpsGfx);
+		t_mat matGCov = recip.GetMetricCov();
+		plane_n = tl::cross_prod_contra(matGCov, plane_1, plane_2, false);
+		plane_n /= tl::veclen(plane_n);
+		tl::set_eps_0(plane_n, g_dEpsGfx);
+	}
+	catch(const std::exception& ex)
+	{
+		tl::log_warn("Invalid scattering plane normal: ", ex.what(), ".");
+	}
 
 	editA->setText(tl::var_to_str(arrLatt[0], g_iPrec).c_str());
 	editB->setText(tl::var_to_str(arrLatt[1], g_iPrec).c_str());
